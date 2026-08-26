@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* apply the stored edition before first paint */try{var e=localStorage.getItem('edition');if(e==='light'||e==='dark')document.documentElement.setAttribute('data-theme',e)}catch(_){}</script>
+<title>Yug Vyas — Data Scientist &amp; Developer</title>
+<meta name="description" content="Yug Vyas — data scientist and developer based in Vadodara, India. Data pipelines, machine learning, and product work.">
+<meta property="og:title" content="Yug Vyas — Data Scientist &amp; Developer">
+<meta property="og:description" content="Data pipelines, machine learning, and product work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/front.css">
+</head>
+<body>
+<header class="pageheader">
+  <div class="wrap">
+    <div class="toprow">
+      <div class="topleft">
+        <nav class="social" aria-label="Profiles">
+          <a href="https://github.com/yugvyas">GitHub</a>
+          <a href="https://linkedin.com/in/yug-vyas">LinkedIn</a>
+          <a href="mailto:vyasyug1@gmail.com">Email</a>
+        </nav>
+        <button type="button" id="edition" class="edition" hidden>Evening Edition</button>
+      </div>
+      <div class="actions">
+        <a class="btn-primary" href="mailto:vyasyug1@gmail.com?subject=Internship%20opportunity">Hire Me</a>
+        <a class="btn-ghost" href="resume.pdf">Résumé</a>
+      </div>
+    </div>
+
+    <h1 class="masthead">Yug Vyas</h1>
+
+    <p class="standfirst">
+      Yug Vyas<span class="sep">·</span>Data Scientist &amp; Developer<span class="sep">·</span>Vadodara, India
+    </p>
+
+    <div class="metarow">
+      <div>
+        <span id="dateline"></span><br>
+        <a href="#work">Today's Work</a>
+      </div>
+      <div id="ticker" hidden></div>
+    </div>
+
+    <nav class="sections" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#data">Data &amp; ML</a>
+      <a href="#product">Product</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="frontgrid">
+    <div class="well" id="work">
+
+      <article class="story story-lead">
+        <span class="kicker">Case Study</span>
+        <h2 class="hed"><a href="work/quantyx.html">A Data Pipeline That Measures India's AI Job Market — and Refuses to Publish When It's Wrong</a></h2>
+        <p class="dek">quantyx ingests postings from four official APIs across a 90-board registry, transforms them with dbt on DuckDB, and republishes an Evidence.dev dashboard on a daily cron — but only if four drift tests pass. When they fail, it halts and leaves the last good site standing.</p>
+        <p class="byline">By Yug Vyas &nbsp;·&nbsp; <span class="status">Live</span></p>
+        <p class="links">
+          <a href="https://github.com/yugvyas/quantyx">Repository</a>
+          <a href="https://yugvyas.github.io/quantyx">Live dashboard</a>
+        </p>
+      </article>
+
+      <article class="story" id="data">
+        <span class="kicker">Field Research</span>
+        <h2 class="hed"><a href="work/withyou.html">The Rule That Deleted Features: Building a Safety App That Never Lies About What It Just Did</a></h2>
+        <p class="dek">WithYou runs on one governing rule — never show a UI element that claims something the backend can't back. Applying it deleted a button that announced "Area Alerted!" while sending nothing at all: no endpoint, no broadcast, no concept of a nearby user to alert.</p>
+        <p class="byline">By Yug Vyas &nbsp;·&nbsp; <span class="status">Kotlin · Jetpack Compose · Node/Express · Supabase Postgres · FCM</span></p>
+        <p class="links"><a href="https://raksha-landing.vercel.app">Landing page</a></p>
+      </article>
+
+      <article class="story">
+        <span class="kicker">Machine Learning</span>
+        <h2 class="hed"><a href="work/veridyx.html">Catching Fraudulent Job Postings When Only 5 Percent of Them Are Fraudulent</a></h2>
+        <p class="dek">Three architectures compared across ~18,000 postings — TF-IDF with logistic regression, gradient boosting on text and metadata, and a DistilBERT fine-tune — scored on PR-AUC rather than accuracy, because on a 5 percent positive class accuracy is a liar.</p>
+        <p class="byline">By Yug Vyas &nbsp;·&nbsp; <span class="status">ML Bubble 2026 · Implementation underway</span></p>
+      </article>
+
+      <div class="twoup">
+        <article>
+          <span class="kicker">Open Source</span>
+          <h2 class="hed"><a href="work/chaar-chithhi.html">Putting a Paper Game Online, Then Discovering It Repeats Itself</a></h2>
+          <p class="dek">Chaar Chithhi is live with Google OAuth, Elo ratings, and ten rank tiers. Playtesting surfaced a round-repetitiveness problem that is still unsolved.</p>
+          <p class="byline">React · Vite · Socket.io · Supabase</p>
+        </article>
+        <article>
+          <span class="kicker">Machine Learning</span>
+          <h2 class="hed"><a href="work/prismkey.html">A Surrogate Model for a Reactor That Will Not Sit Still</a></h2>
+          <p class="dek">Predicting product-B yield for a non-isothermal continuous-flow series reactor from five operating features, with 150 training rows, 50 hidden test rows, and exactly one submission.</p>
+          <p class="byline">Unstop hackathon · RMSE-scored</p>
+        </article>
+      </div>
+
+    </div>
+    <aside class="rail" id="product">
+      <h2 class="rail-title">Product &amp; Craft</h2>
+
+      <article class="rail-item rail-lead">
+        <span class="kicker">Film</span>
+        <h3 class="hed"><a href="work/neurix.html">Making a Research Lab Look Like One</a></h3>
+        <p class="dek">A 60–90 second explainer for Neurix in a dark, cinematic register — plus full-stack MERN development at the studio.</p>
+      </article>
+
+      <article class="rail-item">
+        <span class="kicker">Interface</span>
+        <h3 class="hed"><a href="work/chaar-chithhi.html">Chaar Chithhi's Rank System</a></h3>
+        <p class="dek">Ten rank tiers and an Elo ladder, designed in Figma and shipped on Railway and Vercel.</p>
+      </article>
+
+      <article class="rail-item">
+        <span class="kicker">Tool</span>
+        <h3 class="hed">Hacker House Goa 2026 Frame Generator</h3>
+        <p class="dek">Upload a photo, get a branded graphic, share to X. Mobile-first, any aspect ratio, OG preview, and no login wall — because a login wall on a share tool defeats the tool.</p>
+      </article>
+
+      <article class="rail-item">
+        <span class="kicker">Teaching</span>
+        <h3 class="hed">A Competitive Programming Workshop for People Who Have Never Competed</h3>
+        <p class="dek">Co-hosted and presented; fifteen slides with stage scripts covering Codeforces, CodeChef, and LeetCode.</p>
+      </article>
+    </aside>
+  </div>
+
+  <section class="band" id="experiments">
+    <h2>Experiments</h2>
+    <p class="band-note">Work at the idea and planning stage. Listed because the thinking is real, not because the code is.</p>
+    <div class="opinions">
+      <article>
+        <h3 class="hed">Explainable AI for Insurance Risk Pricing</h3>
+        <p class="dek">SHAP, LIME, Fairlearn, and DiCE counterfactuals over pricing models. A 14-week plan aimed at FAccT or AIES.</p>
+      </article>
+      <article>
+        <h3 class="hed">Growth Curator</h3>
+        <p class="dek">An agentic recommender that models aspirations and evolving identity, optimizing for human potential instead of attention.</p>
+      </article>
+      <article>
+        <h3 class="hed">Code Comprehension Tool</h3>
+        <p class="dek">Point it at a project folder and it explains the codebase in detail — built for work whose author no longer fully knows it.</p>
+      </article>
+      <article>
+        <h3 class="hed">Satellite Methane and Flare Monitoring</h3>
+        <p class="dek">A software-only submission for an energy innovation challenge, tracking gas flares from orbit.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band about" id="about">
+    <div>
+      <h2>About</h2>
+      <p>I am a data scientist and developer in Vadodara, Gujarat, reading for two degrees at once: a B.Tech in Computer Science and Engineering at ITM (SLS) Baroda University, and a BS in Applied AI and Data Science at IIT Jodhpur. Both finish in 2028.</p>
+      <p>Most of my work sits where data engineering meets product judgement — pipelines that have to keep running unattended, models whose errors cost somebody something, and interfaces that have to explain both. I am looking for internships in data science, machine learning, and analytics.</p>
+    </div>
+    <div class="meta-list">
+      <strong>Based in</strong><br>Vadodara, Gujarat, India<br><br>
+      <strong>Languages</strong><br>English, Gujarati, Hindi<br><br>
+      <strong>Tools</strong><br>Python, SQL, Node.js, React, Kotlin<br>dbt, DuckDB, Evidence.dev<br>XGBoost, SHAP, pytest<br>PostgreSQL, Redis, Supabase, Figma<br><br>
+      <strong>Also</strong><br>Freelance web development and print design
+    </div>
+  </section>
+
+  <section class="band" id="contact">
+    <h2>Contact</h2>
+    <p class="dek contact-line">
+      <a href="mailto:vyasyug1@gmail.com">vyasyug1@gmail.com</a> ·
+      <a href="https://github.com/yugvyas">github.com/yugvyas</a> ·
+      <a href="https://linkedin.com/in/yug-vyas">linkedin.com/in/yug-vyas</a>
+    </p>
+  </section>
+</main>
+<footer class="sitefoot">
+  <div class="wrap">© 2026 Yug Vyas · Vadodara, India · Built by hand, no framework.</div>
+</footer>
+<script src="assets/js/theme.js" defer></script>
+<script src="assets/js/dateline.js" defer></script>
+<script src="assets/js/ticker.js" defer></script>
+</body>
+</html>

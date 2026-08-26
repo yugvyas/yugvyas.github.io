@@ -1,0 +1,251 @@
+@font-face {
+  font-family: 'Chomsky';
+  src: url('../fonts/chomsky.woff') format('woff');
+  font-display: swap;
+}
+
+/* The morning edition (light) is the default. The evening edition (dark) is
+   applied either by the operating system preference or by an explicit choice
+   recorded as data-theme on <html> — see assets/js/theme.js.
+
+   The evening palette is declared twice below, once per branch, because a rule
+   inside @media cannot be merged with one outside it. THE TWO BLOCKS MUST STAY
+   IN SYNC: any token changed in one has to be changed in the other. */
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #121212;
+  --fg-dek: #363636;
+  --fg-meta: #666666;
+  --rule: #e2e2e2;
+  --rule-strong: #121212;
+  --link: #567b95;
+  --btn-bg: #4a6d85;
+  --pos: #148033;
+  --sel-bg: #d7e3ea;
+  --sel-fg: #121212;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Libre Franklin', system-ui, -apple-system, sans-serif;
+  --black: 'Chomsky', Georgia, serif;
+  --maxw: 1200px;
+}
+
+/* Evening palette — branch 1 of 2: system preference, unless overridden. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121212;
+    --fg: #e9e9e9;
+    --fg-dek: #c2c2c2;
+    --fg-meta: #9a9a9a;
+    --rule: #333333;
+    --rule-strong: #e9e9e9;
+    --link: #8fb3c9;
+    --pos: #4caf6a;
+    --sel-bg: #2f4552;
+    --sel-fg: #e9e9e9;
+  }
+}
+
+/* Evening palette — branch 2 of 2: explicit choice, wins over the system. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --fg: #e9e9e9;
+  --fg-dek: #c2c2c2;
+  --fg-meta: #9a9a9a;
+  --rule: #333333;
+  --rule-strong: #e9e9e9;
+  --link: #8fb3c9;
+  --pos: #4caf6a;
+  --sel-bg: #2f4552;
+  --sel-fg: #e9e9e9;
+}
+
+::selection { background: var(--sel-bg); color: var(--sel-fg); }
+
+/* Turning the page between editions: one short cross-fade, then done. */
+.edition-turning,
+.edition-turning *,
+.edition-turning *::before,
+.edition-turning *::after {
+  transition: background-color 220ms ease, color 220ms ease,
+              border-color 220ms ease, outline-color 220ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition-turning,
+  .edition-turning *,
+  .edition-turning *::before,
+  .edition-turning *::after { transition: none !important; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+a { color: inherit; text-decoration: none; }
+a:hover .hed { text-decoration: underline; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.masthead {
+  font-family: var(--black);
+  font-weight: 400;
+  font-size: clamp(38px, 7vw, 72px);
+  letter-spacing: .035em;
+  line-height: 1;
+  text-align: center;
+  margin: 14px 0 12px;
+  white-space: nowrap;
+}
+
+.standfirst {
+  text-align: center;
+  padding-top: 9px;
+  margin-bottom: 14px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--fg-meta);
+}
+.standfirst .sep { opacity: .5; margin: 0 7px; }
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--fg);
+  display: inline-block;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.hed { font-weight: 700; line-height: 1.12; letter-spacing: -.006em; margin: 4px 0 8px; }
+.dek { font-size: 15px; line-height: 1.5; color: var(--fg-dek); margin: 0 0 10px; }
+
+.byline {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--fg-meta);
+  font-weight: 500;
+}
+
+.links {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.links a { color: var(--link); margin-right: 14px; }
+.links a:hover { text-decoration: underline; }
+.status { font-family: var(--sans); font-size: 11px; color: var(--fg-meta); font-style: normal; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+.pageheader { padding-top: 14px; }
+
+.toprow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--sans);
+}
+.social a {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-right: 16px;
+  color: var(--fg-dek);
+}
+.social a:hover { text-decoration: underline; }
+.actions { display: flex; gap: 8px; }
+
+/* The edition switch. Newspaper furniture, not app chrome: it names the
+   edition you would turn to, in the same voice as the profile links. */
+.topleft { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.editionrow { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+.edition {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--fg-dek);
+  line-height: 1;
+}
+.edition:hover { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.edition .mark { color: var(--fg-meta); margin-left: 4px; }
+.edition:hover .mark { color: var(--link); }
+.btn-primary, .btn-ghost {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  padding: 8px 14px;
+  border-radius: 2px;
+}
+.btn-primary { background: var(--btn-bg); color: #fff; }
+.btn-ghost { border: 1px solid var(--link); color: var(--link); }
+
+.metarow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--fg-meta);
+  line-height: 1.5;
+}
+.metarow a { text-decoration: underline; text-underline-offset: 2px; }
+#ticker .up { color: var(--pos); font-weight: 600; }
+
+.sections {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sections::-webkit-scrollbar { display: none; }
+.sections a { white-space: nowrap; }
+.sections a:hover { color: var(--link); }
+
+@media (max-width: 640px) {
+  .toprow { flex-direction: column; align-items: stretch; gap: 10px; }
+  .social { text-align: center; }
+  .topleft { align-items: center; gap: 8px; }
+  .sections { justify-content: flex-start; }
+}

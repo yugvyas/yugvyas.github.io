@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* apply the stored edition before first paint */try{var e=localStorage.getItem('edition');if(e==='light'||e==='dark')document.documentElement.setAttribute('data-theme',e)}catch(_){}</script>
+<title>Veridyx — Yug Vyas</title>
+<meta name="description" content="Three architectures compared across ~18,000 job postings with a 5 percent fraudulent class, scored on PR-AUC rather than accuracy, with SHAP attribution, a cost-optimal threshold, and a human review step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body>
+
+<header class="pageheader">
+  <div class="wrap">
+    <div class="editionrow"><button type="button" id="edition" class="edition" hidden>Evening Edition</button></div>
+    <h1 class="masthead"><a href="../index.html">Yug Vyas</a></h1>
+    <p class="standfirst">Yug Vyas<span class="sep">·</span>Data Scientist &amp; Developer<span class="sep">·</span>Vadodara, India</p>
+  </div>
+</header>
+
+<main class="article">
+  <p><a class="backlink" href="../index.html">← Front page</a></p>
+  <span class="kicker">Machine Learning</span>
+  <h2 class="article-hed">Catching Fraudulent Job Postings When Only 5 Percent of Them Are Fraudulent</h2>
+  <p class="dek">Three architectures compared across roughly 18,000 postings — TF-IDF with logistic regression, gradient boosting on text and metadata, and a DistilBERT fine-tune — evaluated on PR-AUC rather than accuracy, then thresholded on cost rather than on a round number.</p>
+  <p class="byline">By Yug Vyas &nbsp;·&nbsp; ML Bubble 2026, TE-BE Advanced Track</p>
+
+  <p class="dropcap">The dataset is roughly eighteen thousand job postings, drawn from an EMSCI/Kaggle release under an open licence, of which about five percent are fraudulent. That ratio is the entire character of the problem. It is realistic — most postings on most boards are real — and it is exactly the ratio that makes the usual reporting instinct worthless.</p>
+
+  <p class="pull">On a five percent positive class, a model that predicts "legitimate" every time is ninety-five percent accurate and completely useless.</p>
+
+  <p>So accuracy is not a metric here; it is a way of hiding. The evaluation is precision, recall, F1 and PR-AUC. PR-AUC is the one that carries the argument, because it describes the trade-off across the whole operating range on the minority class specifically, without letting the enormous, easy negative class flatter the number. ROC-AUC would look better and mean less.</p>
+
+  <h2>Three architectures, deliberately unequal</h2>
+
+  <p>The comparison is not three attempts at the same idea. Each architecture is there to answer a different question about where the signal lives.</p>
+
+  <ul>
+    <li><strong>TF-IDF with logistic regression.</strong> The baseline, and the one to beat honestly. If lexical surface features alone separate the classes well, everything more expensive has to justify its cost against this.</li>
+    <li><strong>Gradient boosting on text and metadata.</strong> This is the one that can use the parts of a posting that are not prose — the structured fields around the description — where fraud often shows up as an inconsistency rather than as a phrase.</li>
+    <li><strong>DistilBERT fine-tune.</strong> Contextual language, for the cases where the giveaway is how a posting reads rather than which words it contains.</li>
+  </ul>
+
+  <h2>Attribution and the threshold</h2>
+
+  <p>A fraud classifier that cannot say why is not deployable, because the output is an accusation about someone's posting. SHAP attribution runs over the predictions so that a flag comes with the features that produced it, both for review and for catching the model when it has learned a shortcut rather than a signal.</p>
+
+  <p>The decision threshold is chosen on cost, not at 0.5. The two errors are not symmetric and never were: a false negative puts a fraudulent posting in front of a job seeker, and a false positive suppresses a legitimate employer's listing. Those have different prices, and the threshold is where they balance rather than where the probability happens to cross a half.</p>
+
+  <h2>What running it looks like</h2>
+
+  <p>The intended deployment is a hosted inference endpoint with drift monitoring, and a human review step in front of any action. Drift monitoring matters more than usual on this problem because fraudulent postings are written by people who adapt: the distribution the model was trained on is the distribution of last season's scams. The human step is there so that the system's failure mode is a delay rather than a wrongly suppressed employer.</p>
+
+  <p class="status status-foot">Implementation underway. Links will be added when the repository and hosted endpoint are public.</p>
+
+  <section class="more">
+    <h2>More from Yug Vyas</h2>
+    <div class="more-grid">
+      <article><h3 class="hed"><a href="quantyx.html">A Data Pipeline That Refuses to Publish</a></h3></article>
+      <article><h3 class="hed"><a href="withyou.html">The Rule That Deleted Features</a></h3></article>
+      <article><h3 class="hed"><a href="prismkey.html">A Surrogate Model for a Reactor</a></h3></article>
+    </div>
+  </section>
+</main>
+
+<footer class="sitefoot"><div class="wrap">© 2026 Yug Vyas · Vadodara, India</div></footer>
+<script src="../assets/js/theme.js" defer></script>
+</body>
+</html>

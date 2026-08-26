@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* apply the stored edition before first paint */try{var e=localStorage.getItem('edition');if(e==='light'||e==='dark')document.documentElement.setAttribute('data-theme',e)}catch(_){}</script>
+<title>WithYou — Yug Vyas</title>
+<meta name="description" content="WithYou is built on one rule: never show a UI element that claims something the backend cannot back. Applying it deleted a button that announced &quot;Area Alerted!&quot; while sending nothing at all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body>
+
+<header class="pageheader">
+  <div class="wrap">
+    <div class="editionrow"><button type="button" id="edition" class="edition" hidden>Evening Edition</button></div>
+    <h1 class="masthead"><a href="../index.html">Yug Vyas</a></h1>
+    <p class="standfirst">Yug Vyas<span class="sep">·</span>Data Scientist &amp; Developer<span class="sep">·</span>Vadodara, India</p>
+  </div>
+</header>
+
+<main class="article">
+  <p><a class="backlink" href="../index.html">← Front page</a></p>
+  <span class="kicker">Field Research</span>
+  <h2 class="article-hed">The Rule That Deleted Features: Building a Safety App That Never Lies About What It Just Did</h2>
+  <p class="dek">WithYou runs on one governing rule — never show a UI element that claims something the backend can't back. Applying it deleted a button that announced "Area Alerted!" while sending nothing at all: no endpoint, no broadcast, no concept of a nearby user to alert.</p>
+  <p class="byline">By Yug Vyas &nbsp;·&nbsp; Kotlin · Jetpack Compose · Node/Express · Supabase Postgres · FCM</p>
+
+  <p class="dropcap">The rule I ended up governing this project with is narrow enough to fit in a sentence: never show a UI element that claims something the backend can't back. It sounds like a code-review nicety. In practice it is the rule that removed working-looking parts of my own SOS screen. There was a button on that screen that displayed "Area Alerted!" after you pressed it. Nothing was alerted. There was no endpoint behind it, no broadcast of any kind, and no concept anywhere in the system of a nearby user who could have received one. The button was a sentence the app had no standing to say.</p>
+
+  <p>I deleted it rather than stubbing it. A stub is a promise that the claim is coming, and it leaves the false sentence on screen in the meantime, which is exactly the state I was trying to get out of. The same pass turned up a second one: a spinner beside "Call 112," positioned and animated in a way that implied the app was placing the call. It was not placing the call. In an ordinary product this is a cosmetic defect and it gets a low-priority ticket. In this product it is the whole failure mode. If a woman believes her area has been alerted, or believes a call is being placed on her behalf, the app has not merely disappointed her — it has spent seconds of her attention that she would otherwise have spent finding another way out.</p>
+
+  <p class="pull">"In a safety product, a fake affordance isn't cosmetic: a woman may stop looking for another way out."</p>
+
+  <p>That is why the rule deletes features instead of deferring them. A screen with fewer elements that all mean what they say is a better safety product than a complete-looking screen where one element is a lie you intend to make true later.</p>
+
+  <h2>What the research actually says so far</h2>
+
+  <p>The survey behind this is ongoing. Sixteen women have completed it to date, out of a planned fifty; I am reporting the sixteen because they are what exists, not because the study is done. Two findings from those sixteen were unambiguous enough to design against. All sixteen — one hundred percent — had at some point changed a route because of safety. Ninety-four percent already pay more for transport they consider safer.</p>
+
+  <p>The second number is the one that reframed the product for me. It says the trade-off is not hypothetical and does not need to be introduced by an app: these women are already paying a safety tax, in money, routinely. What they lack is not willingness to act. What they lack is information at the moment of the decision. That pushed the product toward time-aware route safety scoring built from community reports, and toward a set of features whose job is to be correct rather than reassuring — SOS with an offline SMS fallback, guardian circles, live journey sharing, a community safety map, and real-time guardian alerts delivered over FCM.</p>
+
+  <h2>The parent problem</h2>
+
+  <p>The second strand of research was parent-persona work, and it did not resolve the way I expected. I went in looking for a single requirement to design against, and the further in I got, the less it looked like one requirement.</p>
+
+  <p>What I had been filing under "parental concern" was two feelings sharing a label. There is a fear half — acute, worst-case, the register in which a person wants confirmation that nothing has happened. And there is a missing-you half, which is not about danger at all; it is about absence, and about wanting contact for its own sake rather than as evidence of safety. They pull in opposite directions. Anything designed for the fear half reads as alarming to a parent in the second mode, and anything designed for the missing-you half reads as insufficient to a parent in the first.</p>
+
+  <p>The averaged product — one feed, one notification tone, a settings toggle to taste — is the design that fails both of them politely. So the two halves became two separate product channels, addressed on their own terms rather than as intensities of the same thing, alongside a family check-in layer. The app also carries a section called "Ghar Se," Hindi for "from home."</p>
+
+  <h2>The failure that logged nothing</h2>
+
+  <p>The worst bug in the project never threw. Two geocoding providers were returning nothing in production, and every error path in that code collapsed to the same empty result. "The provider blocked us" and "there is nothing here" arrived at my code as the identical value, and nothing was written down about which had happened. The system was not broken in any way it could report. It was quietly answering a question it had failed to ask.</p>
+
+  <p>I did not find it from a failing test, because there was nothing for a test to catch — the function returned a legal, well-formed empty result exactly as written. I found it by tracing production data and noticing how much of it was empty in places where empty was not plausible. The fix went in two stages, and the order mattered. Diagnostics first: make the two cases distinguishable and record which one occurred, so the system could tell me what was happening before I decided what to do about it. Only then routing around it on-device. Instrumenting first is slower on the day and it is the only reason the second stage was aimed at the real problem.</p>
+
+  <h2>A ceiling, not a bug</h2>
+
+  <p>A real SOS came in and resolved to a nearby road. The user was not on that road. She was inside a residential society that no geocoder knows about — the kind of address that is completely unambiguous to every human being within a kilometre of it and absent from every reverse-geocoding database in the country. The coordinates were right. The address was wrong. And the address was what the app had chosen to put in front of the person trying to reach her.</p>
+
+  <p>My first instinct was to treat this as a quality problem and go looking for a better geocoder. That instinct was wrong, and recognising why is the thing I got out of this project that I expect to reuse everywhere. Reverse geocoding in India has a ceiling. It is not a provider being bad at its job; it is a mismatch between how addresses work here and what a street-address database can represent. No amount of provider-shopping crosses that gap, because the information is not in any of them.</p>
+
+  <p>So the fix was not in the geocoding layer at all. It was in the language and the flow. "I'm at" became "I'm near," which is a claim the system can actually support. And the app now always prompts for a landmark, because the person sending the SOS is holding the missing piece of data and no API is. Coordinates plus a human landmark are the location primitive in this product. A street address is not, and building as though it were is how you ship something that is confidently, precisely wrong at the one moment it matters. This is the distinction between a bug you fix and a limit you design around — and it is the same rule as the deleted button, applied to a sentence about location rather than a sentence about a broadcast.</p>
+
+  <h2>Scale and practice</h2>
+
+  <ul>
+    <li><strong>Timeline:</strong> built over roughly three months, starting 1 June 2026</li>
+    <li><strong>Commits:</strong> 242 on main</li>
+    <li><strong>Android:</strong> 122 Kotlin files, about 21,000 lines, Jetpack Compose</li>
+    <li><strong>Backend:</strong> 65 JavaScript files, about 7,200 lines, Node/Express</li>
+    <li><strong>Tests:</strong> 318 server and 157 Android, all passing</li>
+    <li><strong>Database:</strong> Supabase Postgres, 20 versioned migrations</li>
+    <li><strong>Deployment:</strong> Render, with a /health endpoint that reports the running commit</li>
+    <li><strong>Surface:</strong> 15 feature areas app-side, 15 server modules</li>
+  </ul>
+
+  <p>Separately and clearly <strong>in progress</strong>: an explainability layer for the safety scoring, being built as a standalone repository rather than inside the app — XGBoost over the scoring matrix with SHAP attribution on top of it, drawing on NCRB crime data and OpenStreetMap features. It is not shipped, it is not wired into the app, and nothing in the current build depends on it. It is listed here because it is what I am working on now, not because it is done.</p>
+
+  <h2>What this is not</h2>
+
+  <p>The same rule that deleted the button applies to writing about the project, so: WithYou is not on the Play Store. What exists is a signed demo build running on real devices. And some map features depend on public OpenStreetMap services that block cloud-provider IP ranges, which means those features are degraded in production rather than fully working. I have documented that in the project rather than concealing it, for the same reason the "Area Alerted!" button is gone — a claim the system can't back is worth less than no claim at all.</p>
+
+  <p class="links links-foot"><a href="https://raksha-landing.vercel.app">Landing page</a></p>
+
+  <section class="more">
+    <h2>More from Yug Vyas</h2>
+    <div class="more-grid">
+      <article><h3 class="hed"><a href="quantyx.html">A Data Pipeline That Refuses to Publish</a></h3></article>
+      <article><h3 class="hed"><a href="veridyx.html">Catching Fraudulent Job Postings</a></h3></article>
+      <article><h3 class="hed"><a href="chaar-chithhi.html">Putting a Paper Game Online</a></h3></article>
+    </div>
+  </section>
+</main>
+
+<footer class="sitefoot"><div class="wrap">© 2026 Yug Vyas · Vadodara, India</div></footer>
+<script src="../assets/js/theme.js" defer></script>
+</body>
+</html>

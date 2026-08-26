@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* apply the stored edition before first paint */try{var e=localStorage.getItem('edition');if(e==='light'||e==='dark')document.documentElement.setAttribute('data-theme',e)}catch(_){}</script>
+<title>Chaar Chithhi — Yug Vyas</title>
+<meta name="description" content="A traditional Indian paper game rebuilt as a live multiplayer web game with Socket.io, Google OAuth, Elo ratings and ten rank tiers — and a round-repetitiveness problem that playtesting surfaced and I have not solved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/article.css">
+</head>
+<body>
+
+<header class="pageheader">
+  <div class="wrap">
+    <div class="editionrow"><button type="button" id="edition" class="edition" hidden>Evening Edition</button></div>
+    <h1 class="masthead"><a href="../index.html">Yug Vyas</a></h1>
+    <p class="standfirst">Yug Vyas<span class="sep">·</span>Data Scientist &amp; Developer<span class="sep">·</span>Vadodara, India</p>
+  </div>
+</header>
+
+<main class="article">
+  <p><a class="backlink" href="../index.html">← Front page</a></p>
+  <span class="kicker">Open Source</span>
+  <h2 class="article-hed">Putting a Paper Game Online, Then Discovering It Repeats Itself</h2>
+  <p class="dek">Chaar Chithhi is a digital multiplayer version of a traditional Indian paper game — live, with Google OAuth, an Elo ladder and ten rank tiers. Playtesting then surfaced a problem the paper version never had.</p>
+  <p class="byline">By Yug Vyas &nbsp;·&nbsp; React · Vite · Socket.io · Supabase</p>
+
+  <p class="dropcap">Chaar Chithhi is played with slips of paper and nothing else, which is most of its appeal and all of the difficulty in translating it. Around a table, the physical objects and the people holding them are doing work that nobody thinks of as work. Everyone is in the same room, watching the same thing at the same time, and whatever has to be trusted is trusted because it happened in the open — verified by the players themselves rather than accepted on somebody's word.</p>
+
+  <p>Online, none of that survives. The slips become server state, and the trust the physical version got for free has to be supplied by the architecture instead. Socket.io carries the live round: the server is the authority on the state of the round, and clients render only what they are entitled to see rather than holding that state and reporting on it. React and Vite are the front end, Supabase the persistent layer behind it, and the deployment is split across Railway and Vercel.</p>
+
+  <ul>
+    <li><strong>Front end:</strong> React with Vite, on a UI designed in Figma</li>
+    <li><strong>Real time:</strong> Socket.io, with the server authoritative over round state</li>
+    <li><strong>Accounts:</strong> Google OAuth</li>
+    <li><strong>Progression:</strong> an Elo rating system with ten rank tiers</li>
+    <li><strong>Deployment:</strong> Railway and Vercel</li>
+  </ul>
+
+  <h2>Giving a casual game a memory</h2>
+
+  <p>A paper game forgets. You play, you laugh, the slips go in the bin, and nothing carries into next week. An online version can remember, and the interesting question is whether it should. I decided it should: the game carries an Elo rating and ten rank tiers on top of it, so that results accumulate into something. Google OAuth is what makes that possible — a rank belongs to a person, and a person has to persist between sessions for a ladder to mean anything.</p>
+
+  <h2>What playtesting actually found</h2>
+
+  <p>The feedback did not land on any of the things I had been watching for.</p>
+
+  <p class="pull">Playtesters stopped playing for the reason I least expected: not difficulty, but sameness.</p>
+
+  <p>Rounds repeat. Not in the sense of a bug — the game does what it is supposed to do — but in the sense that the shape of a round is the same shape every time, and at the pace a digital version allows you to play, that arrives much faster than it ever did on paper. A physical session is paced by everything that is not the game — the setting up, the talking, the waiting for whoever is slow; strip that out and you get the structure delivered at speed, which is also the structure exposed at speed.</p>
+
+  <p>This is unsolved. The ladder was the wrong instrument for it: stakes are not variety, and adding a reason to care about the outcome does not change how much the rounds resemble each other. I am not going to claim a fix I have not shipped. It is the open problem on the project, it came out of watching people stop, and it is the part of this build I have learned the most from.</p>
+
+  <p class="status status-foot">Public repository and live-site links will be added once the URLs are confirmed.</p>
+
+  <section class="more">
+    <h2>More from Yug Vyas</h2>
+    <div class="more-grid">
+      <article><h3 class="hed"><a href="withyou.html">The Rule That Deleted Features</a></h3></article>
+      <article><h3 class="hed"><a href="prismkey.html">A Surrogate Model for a Reactor</a></h3></article>
+      <article><h3 class="hed"><a href="neurix.html">Making a Research Lab Look Like One</a></h3></article>
+    </div>
+  </section>
+</main>
+
+<footer class="sitefoot"><div class="wrap">© 2026 Yug Vyas · Vadodara, India</div></footer>
+<script src="../assets/js/theme.js" defer></script>
+</body>
+</html>
