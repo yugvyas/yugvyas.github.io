@@ -1,0 +1,50 @@
+---
+import { CONTACT } from '../config';
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="sourcing">Every number links to the file it comes from.</p>
+    <ul class="contact">
+      <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+      <li><a href={CONTACT.github} rel="me">GitHub</a></li>
+      <li><a href={CONTACT.linkedin} rel="me">LinkedIn</a></li>
+      <li><a href={CONTACT.resume}>Résumé</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-9);
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-small);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+  }
+
+  .sourcing {
+    color: var(--text-soft);
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px; /* WCAG 2.2 target size */
+  }
+</style>

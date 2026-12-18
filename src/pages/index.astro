@@ -1,12 +1,33 @@
 ---
+// Placeholder until the home page is built (Task 10).
+import Base from '../layouts/Base.astro';
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Yug Vyas</title>
-  </head>
-  <body>
+
+<Base
+  title="Yug Vyas · Data science & ML"
+  description="Yug Vyas builds machine-learning systems, then tries to break their results. Data science and ML student at IIT Jodhpur (online) and ITM Baroda."
+>
+  <div class="wrap placeholder">
     <h1>Yug Vyas</h1>
-  </body>
-</html>
+    <p>Data science &amp; ML student. The new site is being built.</p>
+  </div>
+</Base>
+
+<style>
+  .placeholder {
+    padding-block: var(--space-8);
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    font-weight: 800;
+  }
+
+  p {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    color: var(--text-soft);
+  }
+</style>

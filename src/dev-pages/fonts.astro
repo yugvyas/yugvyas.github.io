@@ -1,0 +1,252 @@
+---
+// /dev/fonts: the font comparison for spec §6.3. Only routed under `astro dev`
+// (see the dev-pages integration in astro.config.mjs); never part of a build.
+// Each pairing only overrides the --font-sans / --font-mono tokens, which is all
+// a swap on the real site takes.
+import Base from '../layouts/Base.astro';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource-variable/familjen-grotesk/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+
+const pairings = [
+  { name: 'Geist + Geist Mono', note: 'Baseline, as in the mockups.', style: '' },
+  {
+    name: 'Schibsted Grotesk + IBM Plex Mono',
+    note: 'Newsroom grotesk; plainer mono.',
+    style: "--font-sans: 'Schibsted Grotesk Variable', sans-serif; --font-mono: 'IBM Plex Mono', monospace;",
+  },
+  {
+    name: 'Familjen Grotesk + JetBrains Mono',
+    note: 'More character in the capitals; wider mono.',
+    style: "--font-sans: 'Familjen Grotesk Variable', sans-serif; --font-mono: 'JetBrains Mono Variable', monospace;",
+  },
+];
+---
+
+<Base title="Fonts · dev" description="Font pairings compared on the site's own content.">
+  <div class="wrap intro">
+    <h1>Font pairings</h1>
+    <p>
+      The same hero, table row and case-study paragraph in three pairings. The navy band uses
+      Archivo at 112% width with every pairing; it is shown once at the end.
+    </p>
+  </div>
+
+  {
+    pairings.map(({ name, note, style }, i) => (
+      <section class="pairing" style={style} aria-labelledby={`pairing-${i}`}>
+        <div class="wrap">
+          <div class="pairing-head">
+            <h2 id={`pairing-${i}`}>{name}</h2>
+            <p>{note}</p>
+          </div>
+
+          <p class="who">
+            <b>Yug Vyas</b>
+            <span class="data-label">
+              Data science &amp; ML student · IIT Jodhpur (online) + ITM Baroda · 2028
+            </span>
+          </p>
+          <p class="hero">
+            Every number on this site got <u>smaller</u> when I checked it.
+          </p>
+
+          <div class="columns">
+            <table>
+              <tbody>
+                <tr>
+                  <td class="data-label">
+                    FinRAG-Guard
+                    <small>Share of errors caught: planted errors → real LLM hallucinations</small>
+                  </td>
+                  <td class="n">
+                    <s>91%</s>
+                    <i aria-hidden="true">→</i>
+                    76%
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="prose">
+              On a synthetic benchmark the checker scores F1 0.93, but every error there is one I
+              planted. On real hallucinations from a language model it catches 76% of them, 39 of
+              51, and wrongly flags about 49% of the correct claims along the way. That second number
+              is the honest weakness, so it is the one I report next to the first.
+            </p>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="band dark" aria-labelledby="band-sample">
+    <div class="wrap">
+      <h2 id="band-sample" class="pairing-name">Archivo, 112% width (navy band)</h2>
+      <p class="band-head">It reads AI answers like an analyst with the filing open.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .intro h1 {
+    font-size: var(--text-title);
+    letter-spacing: -0.02em;
+  }
+
+  .intro p {
+    margin-top: var(--space-3);
+    max-width: var(--measure);
+    color: var(--text-soft);
+  }
+
+  .pairing {
+    /* Re-declare so the section's own --font-sans override takes effect here. */
+    font-family: var(--font-sans);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--rule);
+  }
+
+  .pairing-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: baseline;
+    margin-bottom: var(--space-6);
+  }
+
+  .pairing-head h2 {
+    font-size: var(--text-body);
+    font-weight: 650;
+  }
+
+  .pairing-head p {
+    color: var(--text-soft);
+  }
+
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .who b {
+    font-size: var(--text-name);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .who .data-label {
+    color: var(--text-soft);
+  }
+
+  .hero {
+    margin-top: var(--space-4);
+    max-width: 15.5ch;
+    font-size: var(--text-hero);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  .hero u {
+    text-decoration: none;
+    background: linear-gradient(var(--orange), var(--orange)) 0 92% / 100% 0.09em no-repeat;
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 56rem) {
+    .columns {
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--space-8);
+      align-items: start;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td {
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--rule);
+    vertical-align: baseline;
+  }
+
+  td small {
+    display: block;
+    margin-top: var(--space-1);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-soft);
+  }
+
+  td.n {
+    padding-left: var(--space-4);
+    text-align: right;
+    white-space: nowrap;
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.25rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  td.n s {
+    color: rgba(42, 53, 130, 0.65);
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+  }
+
+  td.n i {
+    margin-inline: 0.3em;
+    font-style: normal;
+    font-weight: 400;
+    color: var(--orange);
+  }
+
+  .prose {
+    max-width: var(--measure);
+  }
+
+  .band {
+    padding-block: var(--space-8);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .pairing-name {
+    font-size: var(--text-body);
+    font-weight: 650;
+    color: var(--text-soft);
+  }
+
+  .band-head {
+    margin-top: var(--space-5);
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-size: var(--text-band);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+</style>

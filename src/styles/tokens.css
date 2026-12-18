@@ -1,0 +1,73 @@
+/*
+ * Design tokens. Values from spec §6.1 (colour), §6.3 (type) and §10 (motion).
+ * Contrast (spec §6.2): navy on paper 9.55:1, ink-soft on paper 6.08:1,
+ * orange on paper 2.85:1 (never small text on paper), orange on night 5.55:1.
+ */
+:root {
+  /* Colour */
+  --paper: #f3f0e8;
+  --navy: #2a3582;
+  --night: #0f1433;
+  --orange: #eb670e;
+  --ink-soft: #4f568a;
+  --white: #ffffff;
+  --hairline: rgba(42, 53, 130, 0.16);
+
+  /* Roles. Components use these, so a dark section only re-points them. */
+  --surface: var(--paper);
+  --text: var(--navy);
+  --text-soft: var(--ink-soft);
+  --rule: var(--hairline);
+  --focus: var(--navy);
+
+  /* Type families. Swapping a pairing is a change to these three lines. */
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo);
+
+  /* Type scale (fluid between 360px and 1440px) */
+  --text-label: 0.75rem; /* 12px: mono data labels */
+  --text-small: 0.9375rem; /* 15px */
+  --text-body: clamp(1.0625rem, 1.042rem + 0.0926vw, 1.125rem); /* 17 → 18px */
+  --text-lede: clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem); /* 18 → 21px */
+  --text-title: clamp(1.5rem, 1.208rem + 1.296vw, 2.375rem); /* 24 → 38px: work-list names */
+  --text-name: clamp(1.75rem, 1.396rem + 1.574vw, 2.8125rem); /* 28 → 45px */
+  --text-band: clamp(2.125rem, 1.542rem + 2.593vw, 3.875rem); /* 34 → 62px */
+  --text-hero: clamp(2.75rem, 1.583rem + 5.185vw, 6.25rem); /* 44 → 100px */
+
+  --leading-body: 1.55;
+  --leading-snug: 1.3;
+  --leading-tight: 0.96;
+  --tracking-label: 0.07em;
+  --tracking-display: -0.045em;
+  --measure: 68ch;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+  --gutter: clamp(1rem, 0.375rem + 2.778vw, 2.875rem); /* 16 → 46px page margin */
+  --page-max: 90rem;
+
+  --radius: 6px;
+
+  /* Motion (spec §10) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The navy band and any page rendered with Base's `dark` prop. */
+.dark {
+  --surface: var(--night);
+  --text: var(--paper);
+  --text-soft: rgba(243, 240, 232, 0.78);
+  --rule: rgba(243, 240, 232, 0.18);
+  --focus: var(--orange);
+}

@@ -1,0 +1,183 @@
+---
+// Status strip (spec §7.2 item 1): name | menu | Vadodara clock | availability.
+import { CONTACT } from '../config';
+import { formatIST } from '../lib/ist';
+
+const menu = [
+  { label: 'Work', href: '/#work' },
+  { label: 'About', href: '/about' },
+  { label: 'Résumé', href: CONTACT.resume },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Rendered at build; the script below keeps it current.
+const now = formatIST(new Date());
+---
+
+<header class="strip data-label">
+  <div class="wrap strip-inner">
+    <p class="who">
+      <a href="/">Yug Vyas</a> <span aria-hidden="true">·</span> Data science &amp; ML
+    </p>
+    <nav aria-label="Primary">
+      <ul>
+        {
+          menu.map(({ label, href }) => (
+            <li>
+              <a href={href} aria-current={href === path ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="where">
+      Vadodara <span aria-hidden="true">·</span> <time datetime={now} data-ist-clock>{now}</time> IST
+    </p>
+    <p class="status"><span class="dot" aria-hidden="true"></span>Open to Summer 2027 internships</p>
+  </div>
+</header>
+
+<script>
+  // Astro inlines this script, and the client router re-runs inline scripts after each
+  // page swap. The flag keeps it to one timer per visit; each tick looks the clock up
+  // again, so the time follows the strip onto every new page.
+  import { formatIST } from '../lib/ist';
+
+  declare global {
+    interface Window {
+      __istClock?: true;
+    }
+  }
+
+  function tick() {
+    const time = formatIST(new Date());
+    for (const el of document.querySelectorAll<HTMLTimeElement>('time[data-ist-clock]')) {
+      if (el.textContent !== time) {
+        el.textContent = time;
+        el.dateTime = time;
+      }
+    }
+  }
+
+  function scheduleNextMinute() {
+    setTimeout(() => {
+      tick();
+      scheduleNextMinute();
+    }, 60_000 - (Date.now() % 60_000));
+  }
+
+  if (!window.__istClock) {
+    window.__istClock = true;
+    tick();
+    scheduleNextMinute();
+    document.addEventListener('astro:after-swap', tick);
+    document.addEventListener('visibilitychange', tick);
+  }
+</script>
+
+<style>
+  .strip {
+    color: var(--text);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.6875rem; /* 11px: four items fit two to a row at 360px */
+  }
+
+  .strip-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-2);
+    line-height: 1.5rem; /* every row 24px tall, so links meet the WCAG 2.2 target size */
+  }
+
+  /* No item breaks inside itself; the strip wraps between items instead. */
+  .strip-inner > * {
+    white-space: nowrap;
+  }
+
+  a {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  ul {
+    display: flex;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '·' / '';
+    margin-inline: 0.5em;
+  }
+
+  .dot {
+    position: relative;
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.6em;
+    border-radius: 50%;
+    background: var(--orange);
+    vertical-align: 0.05em;
+  }
+
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--orange);
+    animation: ping 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes ping {
+    from {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    70%,
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .strip {
+      font-size: var(--text-label);
+    }
+
+    .strip-inner {
+      padding-block: var(--space-3);
+    }
+  }
+
+  /* Wide screens: four fixed columns, as in the approved mockup. */
+  @media (min-width: 64rem) {
+    .strip-inner {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.6fr;
+      gap: var(--space-4);
+    }
+
+    .status {
+      text-align: right;
+    }
+  }
+</style>
