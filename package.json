@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
+    "lint:mdx": "node scripts/lint-mdx-numbers.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
