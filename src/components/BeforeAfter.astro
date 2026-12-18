@@ -1,0 +1,32 @@
+---
+import Claim from './Claim.astro';
+import { getClaim, assertPair } from '../lib/claims/registry';
+
+interface Props {
+  before: string;
+  after: string;
+  page: string;
+}
+
+const { before, after, page } = Astro.props;
+assertPair(getClaim(before), getClaim(after));
+---
+
+<span class="before-after">
+  <s class="old"><Claim id={before} page={page} /></s>
+  <svg class="arrow" viewBox="0 0 16 10" width="16" height="10" aria-hidden="true" focusable="false">
+    <path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+  <span class="new"><Claim id={after} page={page} /></span>
+</span>
+
+<style>
+  .before-after {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .arrow {
+    flex: none;
+  }
+</style>
