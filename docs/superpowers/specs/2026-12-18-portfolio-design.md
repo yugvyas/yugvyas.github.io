@@ -174,8 +174,8 @@ Charts follow the `dataviz` skill using these tokens.
 
 ### 6.5 Photo
 
-Yug's portrait, **black & white**, cropped to head and shoulders (4:5). Original:
-`docs/design-reference/portrait-original.jpg` (1086×1448); approved crop:
+Yug's portrait, **black & white**, cropped to head and shoulders (4:5). Original (1086×1448) is
+kept out of the public repo, at `.superpowers/assets/portrait-original.jpg` (git-ignored); approved crop:
 `docs/design-reference/portrait-bw.jpg` (crop box 318,150 → 918,900, greyscale,
 autocontrast + slight contrast lift). Ship as AVIF/WebP + JPEG fallback, with
 `width`/`height` set. Used on **About** (not on the home hero). A daylight retake against a
