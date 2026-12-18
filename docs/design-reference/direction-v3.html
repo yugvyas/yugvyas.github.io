@@ -1,0 +1,153 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400..900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{--paper:#F3F0E8;--navy:#2a3582;--night:#0f1433;--orange:#eb670e;--ink-soft:#4f568a;--rule:rgba(42,53,130,.22)}
+  .page{container-type:inline-size;border-radius:12px;overflow:hidden;border:1px solid #333}
+  .mono{font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.07em}
+  .dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--orange);margin-right:.55em;vertical-align:.05em;animation:pulse 2.2s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(235,103,14,.55)}70%{box-shadow:0 0 0 .7em rgba(235,103,14,0)}100%{box-shadow:0 0 0 0 rgba(235,103,14,0)}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+  .hero{background:var(--paper);color:var(--navy);padding:2cqw 3.2cqw 3.6cqw}
+  .strip{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.6fr;gap:1cqw;font-size:clamp(9px,1.02cqw,12px);font-weight:500;line-height:1.3;
+         padding-bottom:1.2cqw;border-bottom:1px solid var(--rule)}
+  .strip span:last-child{text-align:right}
+  .who{margin-top:4.6cqw;display:flex;align-items:baseline;gap:1.2cqw;flex-wrap:wrap}
+  .who b{font:750 3.1cqw/1 'Geist',sans-serif;letter-spacing:-.035em;color:var(--navy)}
+  .who span{font-size:clamp(9px,1.08cqw,12px);font-weight:500;color:var(--ink-soft)}
+  h1.head{font:800 7cqw/.96 'Geist',sans-serif;letter-spacing:-.052em;margin:1.4cqw 0 0;max-width:15.5ch;color:var(--navy)}
+  h1.head u{text-decoration:none;background:linear-gradient(var(--orange),var(--orange)) 0 92%/100% .09em no-repeat}
+  .below{display:grid;grid-template-columns:1fr 1.15fr;gap:5cqw;margin-top:3.2cqw;align-items:start}
+  .lede{font:400 clamp(12px,1.45cqw,17px)/1.55 'Geist',sans-serif;color:var(--ink-soft);max-width:42ch;margin:0}
+  .ctas{display:flex;gap:.7em;margin-top:2cqw;flex-wrap:wrap}
+  .btn{font:500 clamp(9px,1.02cqw,12px)/1 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.08em;padding:1.05em 1.4em;border-radius:6px;white-space:nowrap}
+  .btn.p{background:var(--navy);color:var(--paper)}
+  .btn.g{border:1px solid var(--navy);color:var(--navy)}
+  table{width:100%;border-collapse:collapse}
+  td{padding:1.05cqw 0;border-top:1px solid var(--rule);font:500 clamp(9px,1.05cqw,12px)/1.3 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+  tr:last-child td{border-bottom:1px solid var(--rule)}
+  td small{display:block;color:var(--ink-soft);font-weight:400;letter-spacing:.02em;margin-top:.3em;text-transform:none;font-family:'Geist',sans-serif;font-size:clamp(10px,1.05cqw,12px)}
+  td.n{text-align:right;white-space:nowrap;font:650 2.5cqw/1 'Geist',sans-serif;letter-spacing:-.035em;text-transform:none}
+  td.n s{color:rgba(42,53,130,.65);font-weight:500;text-decoration-thickness:2px}
+  td.n i{font-style:normal;color:var(--orange);margin:0 .35em;font-weight:400}
+  .coda{margin-top:1.3cqw;font:500 clamp(11px,1.3cqw,15px)/1.4 'Geist',sans-serif;color:var(--navy)}
+
+  /* navy band: one fixed featured project */
+  .band{background:var(--night);color:var(--paper);padding:4.2cqw 3.2cqw 4.4cqw;
+        background-image:radial-gradient(60cqw 30cqw at 88% 0%,rgba(42,53,130,.6),transparent 70%)}
+  .band .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:4.5cqw;align-items:center}
+  .band .k{font-size:clamp(9px,1.02cqw,12px);font-weight:500;color:var(--orange)}
+  .band h2{font:800 4.3cqw/1 'Archivo',sans-serif;font-stretch:112%;letter-spacing:-.035em;margin:1.4cqw 0 0;color:var(--paper)}
+  .band p{font:400 clamp(12px,1.45cqw,17px)/1.5 'Archivo',sans-serif;margin:1.6cqw 0 0;color:rgba(243,240,232,.86);max-width:40ch}
+  .band .facts{margin-top:1.6cqw;font-size:clamp(9px,1.02cqw,12px);line-height:1.8;color:rgba(243,240,232,.78)}
+  .band .btn.o{background:var(--orange);color:var(--night);display:inline-block;margin-top:1.8cqw}
+  .band .btn.gl{border:1px solid rgba(243,240,232,.4);color:var(--paper);display:inline-block;margin-left:.5em}
+
+  .claim{background:var(--paper);color:var(--navy);border-radius:10px;padding:2cqw;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.35)}
+  .claim .q{font-size:clamp(9px,1cqw,11px);font-weight:500;color:var(--ink-soft)}
+  .claim .ans{font:400 clamp(13px,1.75cqw,20px)/1.45 'Geist',sans-serif;margin:1cqw 0 1.4cqw}
+  .claim .ans mark{background:none;color:var(--navy);font-weight:650;border-bottom:3px solid var(--orange);padding:0 .05em}
+  .claim .ans sup{font:500 .6em 'Geist Mono',monospace;color:var(--ink-soft)}
+  .claim .v{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap;padding-top:1.2cqw;border-top:1px solid var(--rule)}
+  .chip{font:600 clamp(9px,.98cqw,11px)/1 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.07em;padding:.6em .8em;border-radius:4px}
+  .chip.bad{background:var(--night);color:var(--orange)}
+  .claim .ev{font:400 clamp(11px,1.2cqw,13px)/1.45 'Geist',sans-serif;color:var(--navy)}
+  .claim .ev b{font-weight:650}
+  .risk{margin-top:1.2cqw;display:grid;grid-template-columns:auto 1fr auto;gap:1cqw;align-items:center;font-size:clamp(9px,.98cqw,11px);font-weight:500;color:var(--navy)}
+  .risk .bar{height:6px;border-radius:3px;background:rgba(42,53,130,.15);overflow:hidden}
+  .risk .bar i{display:block;height:100%;width:91%;background:var(--navy)}
+  .ph{margin-top:1.2cqw;font:400 clamp(9px,.95cqw,11px)/1.4 'Geist Mono',monospace;color:rgba(243,240,232,.72);letter-spacing:.01em}
+
+  .work{background:var(--paper);color:var(--navy);padding:3.4cqw 3.2cqw 2.4cqw}
+  .work .h{display:flex;justify-content:space-between;font-size:clamp(9px,1.02cqw,12px);font-weight:500;padding-bottom:1.2cqw;border-bottom:1px solid var(--rule)}
+  .item{display:grid;grid-template-columns:4cqw 1.1fr 1.6fr 1fr;gap:2cqw;align-items:baseline;padding:1.6cqw 0;border-bottom:1px solid var(--rule)}
+  .item .no{font:500 clamp(9px,1.02cqw,12px)/1 'Geist Mono',monospace;color:var(--ink-soft)}
+  .item .t{font:700 2.6cqw/1 'Geist',sans-serif;letter-spacing:-.035em}
+  .item .d{font:400 clamp(11px,1.25cqw,14px)/1.45 'Geist',sans-serif;color:var(--ink-soft)}
+  .item .m{font:500 clamp(9px,1.02cqw,12px)/1.5 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em;text-align:right}
+  .live{display:inline-block;margin-top:.5em;border:1px solid var(--navy);border-radius:999px;padding:.35em .7em;color:var(--navy);text-transform:uppercase}
+
+  .notes{margin-top:1.25rem;font-size:.9rem;line-height:1.6}
+  .notes li{margin-bottom:.4rem}
+</style>
+
+<h2>Combined direction, v3: feedback applied</h2>
+<p class="subtitle">One idea per place now: the table proves the claim, the navy band shows the checker at work, and the project list carries the live project. Notes on every change are below the mockup.</p>
+
+<div class="page">
+  <section class="hero">
+    <div class="strip mono">
+      <span>Yug Vyas · Data science & ML</span>
+      <span>Work · About · Résumé</span>
+      <span>Vadodara · <span class="ist">--:--</span> IST</span>
+      <span><span class="dot"></span>Open to Summer 2027 internships</span>
+    </div>
+
+    <div class="who"><b>Yug Vyas</b><span class="mono">Data science & ML student · IIT Jodhpur (online) + ITM Baroda · 2028</span></div>
+    <h1 class="head">Every number on this site got <u>smaller</u> when I checked it.</h1>
+
+    <div class="below">
+      <div>
+        <p class="lede">I build machine-learning systems, then try to break their results: leakage, duplicate data, drift, benchmarks that flatter. What's left is what I publish.</p>
+        <div class="ctas"><span class="btn p">Read the FinRAG-Guard case study →</span><span class="btn g">See all work ↓</span></div>
+      </div>
+      <div>
+        <table>
+          <tr><td>FinRAG-Guard<small>Hallucinations caught: planted errors → real LLM answers</small></td><td class="n"><s>91%</s><i>→</i>76%</td></tr>
+          <tr><td>Veridyx<small>PR-AUC: random split → leak-free split</small></td><td class="n"><s>0.85</s><i>→</i>0.77</td></tr>
+          <tr><td>PriceXplain<small>R²: with target leakage → after fixing it</small></td><td class="n"><s>0.97</s><i>→</i>0.71</td></tr>
+        </table>
+        <div class="coda">Smaller, but true. These are the numbers I stand behind.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="grid">
+      <div>
+        <div class="k mono">Featured · FinRAG-Guard · Dec 2026</div>
+        <h2>It reads AI answers like an analyst with the filing open.</h2>
+        <p>Ask about a company's annual report and every sentence of the answer comes with a source. Then a checker tests each claim against that source: right number, right scale, right year.</p>
+        <div class="facts mono">RAG · NLI · hybrid retrieval · FastAPI · 433 tests · runs offline</div>
+        <span class="btn o">Read the case study</span><span class="btn gl">Code ↗</span>
+      </div>
+      <div>
+        <div class="claim">
+          <div class="q mono">Q · What was Company X's total revenue in fiscal 2024?</div>
+          <div class="ans">Total revenue was <mark>$97.7 billion</mark> in fiscal 2024.<sup>[2]</sup></div>
+          <div class="v">
+            <span class="chip bad">Contradicted</span>
+            <span class="ev">Source [2], Item 8 says <b>$96.8 billion</b>.</span>
+          </div>
+          <div class="risk mono"><span>Risk</span><span class="bar"><i></i></span><span>0.91</span></div>
+        </div>
+        <div class="ph">Placeholder layout. The real site shows an actual claim from FinRAG-Guard's demo, labelled honestly as an injected error.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="h mono"><span>Selected work</span><span>05 projects · 2026</span></div>
+    <div class="item"><span class="no">01</span><span class="t">FinRAG-Guard</span><span class="d">AI answers about SEC filings, fact-checked claim by claim.</span><span class="m">RAG · LLM eval</span></div>
+    <div class="item"><span class="no">02</span><span class="t">Veridyx</span><span class="d">Fake-job detector that shows why published scores are too good.</span><span class="m">ML eval · drift</span></div>
+    <div class="item"><span class="no">03</span><span class="t">PriceXplain</span><span class="d">Fair-price engine for 14,000 Indian homes, every price explained.</span><span class="m">XGBoost · SHAP</span></div>
+    <div class="item"><span class="no">04</span><span class="t">quantyx</span><span class="d">Measures India's data and AI job market every morning, and refuses to publish when its own checks fail.</span><span class="m">dbt · DuckDB · CI<br><span class="live mono"><span class="dot"></span>Live · ran 08:00 IST · 12,360 roles</span></span></div>
+  </section>
+</div>
+
+<ul class="notes">
+  <li><b>1 · Repeated 91 → 76:</b> removed from the band. The band now shows what the table can't: the checker catching a wrong figure, with the source's real number.</li>
+  <li><b>2 · Rotation:</b> dropped. The band is fixed on FinRAG-Guard.</li>
+  <li><b>3 · quantyx:</b> moved into the project list with a "Live" badge, so the before/after table keeps one pattern.</li>
+  <li><b>4 · Contrast:</b> measured, not guessed. The grey-blue labels are 6.1:1 on paper and the quantyx text is navy at 9.6:1, so both already pass (only the dot is orange). The rule stays: no small orange text on paper.</li>
+  <li><b>5 · Menu:</b> now Work · About · Résumé.</li>
+  <li><b>6 · Coda line:</b> "Smaller, but true. These are the numbers I stand behind." I didn't use "numbers I'd ship", because none of these are shipped products, and your own notes rule out "production" claims.</li>
+  <li><b>7 · Name:</b> bigger and bold above the headline, still clearly second to it.</li>
+  <li><b>8 · Main action:</b> "Read the FinRAG-Guard case study" is now the primary button. It names the project, because a bare "Read the case study" in the hero wouldn't say which one. "See all work" is second; Résumé stays in the top menu.</li>
+</ul>
+
+<script>
+  (function(){function t(){var s=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});document.querySelectorAll('.ist').forEach(function(e){e.textContent=s})}t();setInterval(t,15000)})();
+</script>

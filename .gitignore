@@ -1,4 +1,7 @@
 .superpowers/
 .DS_Store
 *.log
-.verify-terms
+node_modules/
+dist/
+.astro/
+scripts/repos.local.json

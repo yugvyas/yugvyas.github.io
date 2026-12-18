@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · photo treatment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F3F0E8;--navy:#2a3582;--orange:#eb670e;--ink-soft:#4f568a;--line:rgba(42,53,130,.16)}
+  *{box-sizing:border-box;margin:0}
+  body{background:#e6e2d8;color:var(--navy);font:16px/1.55 Geist,system-ui,sans-serif;padding:28px}
+  .intro{max-width:1200px;margin:0 auto 18px;font-size:14px;color:var(--ink-soft)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px;margin:0 auto}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .opt{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:36px 32px;position:relative}
+  .tag{position:absolute;top:12px;right:14px;font:500 11px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .about{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:28px;align-items:start}
+  figure{margin:0}
+  figure img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px}
+  figcaption{margin-top:8px;font:400 11px/1.3 "Geist Mono",monospace;color:var(--ink-soft)}
+  h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+  p{font-size:15px;margin-bottom:10px;max-width:46ch}
+  .looking{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+  .looking b{font-weight:600}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:7px;vertical-align:1px}
+  .links{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+  .links a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+  .bw img{filter:none}
+  .note{max-width:1200px;margin:18px auto 0;font-size:13px;color:var(--ink-soft);line-height:1.6}
+</style>
+</head>
+<body>
+<p class="intro">About section, same text, two treatments of your photo. Cropped to head and shoulders, which cuts the ceiling fan and most of the room.</p>
+<div class="grid">
+
+  <section class="opt">
+    <span class="tag">Colour</span>
+    <div class="about">
+      <figure><img src="/files/portrait-colour.jpg" alt="Yug Vyas, smiling, in glasses and a dark jacket"><figcaption>Vadodara, 2026</figcaption></figure>
+      <div>
+        <h2>Two degrees, one evening shift.</h2>
+        <p>I'm Yug. By day I'm doing a B.Tech in Computer Science at ITM (SLS) Baroda. From 5 pm I'm in IIT Jodhpur's online BS in Applied AI &amp; Data Science: live lectures, weekly assignments, exams on campus each semester. Both finish in 2028.</p>
+        <p>I also run competitive-programming workshops for my college club.</p>
+        <div class="looking"><span class="dot"></span><b>Looking for</b> data science and ML internships for Summer 2027, then a master's abroad.</div>
+        <div class="links"><a href="#">vyasyug1@gmail.com</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Résumé (PDF)</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt bw">
+    <span class="tag">Black &amp; white</span>
+    <div class="about">
+      <figure><img src="/files/portrait-bw.jpg" alt="Yug Vyas, smiling, in glasses and a dark jacket"><figcaption>Vadodara, 2026</figcaption></figure>
+      <div>
+        <h2>Two degrees, one evening shift.</h2>
+        <p>I'm Yug. By day I'm doing a B.Tech in Computer Science at ITM (SLS) Baroda. From 5 pm I'm in IIT Jodhpur's online BS in Applied AI &amp; Data Science: live lectures, weekly assignments, exams on campus each semester. Both finish in 2028.</p>
+        <p>I also run competitive-programming workshops for my college club.</p>
+        <div class="looking"><span class="dot"></span><b>Looking for</b> data science and ML internships for Summer 2027, then a master's abroad.</div>
+        <div class="links"><a href="#">vyasyug1@gmail.com</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Résumé (PDF)</a></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<p class="note">The words are a first draft, from what you told me. The headline and the "Looking for" line are the parts to react to.</p>
+</body>
+</html>

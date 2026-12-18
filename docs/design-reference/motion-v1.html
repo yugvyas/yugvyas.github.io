@@ -1,0 +1,234 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@400..900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{--paper:#F3F0E8;--navy:#2a3582;--night:#0f1433;--orange:#eb670e;--ink-soft:#4f568a;--rule:rgba(42,53,130,.22);
+        --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1)}
+  .page{container-type:inline-size;border-radius:12px;overflow:hidden;border:1px solid #333}
+  .mono{font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.07em}
+  .dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--orange);margin-right:.55em;vertical-align:.05em;animation:pulse 2.2s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(235,103,14,.55)}70%{box-shadow:0 0 0 .7em rgba(235,103,14,0)}100%{box-shadow:0 0 0 0 rgba(235,103,14,0)}}
+
+  .hero{background:var(--paper);color:var(--navy);padding:2cqw 3.2cqw 3.6cqw}
+  .strip{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.6fr;gap:1cqw;font-size:clamp(9px,1.02cqw,12px);font-weight:500;line-height:1.3;padding-bottom:1.2cqw;border-bottom:1px solid var(--rule)}
+  .strip span:last-child{text-align:right}
+  .who{margin-top:4.6cqw;display:flex;align-items:baseline;gap:1.2cqw;flex-wrap:wrap}
+  .who b{font:750 3.1cqw/1 'Geist',sans-serif;letter-spacing:-.035em}
+  .who span{font-size:clamp(9px,1.08cqw,12px);font-weight:500;color:var(--ink-soft)}
+  h1.head{font:800 7cqw/.98 'Geist',sans-serif;letter-spacing:-.052em;margin:1.4cqw 0 0;max-width:15.5ch;color:var(--navy)}
+  h1.head .w{display:inline-block;will-change:transform}
+  h1.head u{text-decoration:none;position:relative;display:inline-block}
+  h1.head u::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.09em;background:var(--orange);transform-origin:left;transform:scaleX(var(--ul,1))}
+  .below{display:grid;grid-template-columns:1fr 1.15fr;gap:5cqw;margin-top:3.2cqw;align-items:start}
+  .lede{font:400 clamp(12px,1.45cqw,17px)/1.55 'Geist',sans-serif;color:var(--ink-soft);max-width:42ch;margin:0}
+  .ctas{display:flex;gap:.7em;margin-top:2cqw;flex-wrap:wrap}
+  .btn{font:500 clamp(9px,1.02cqw,12px)/1 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.08em;padding:1.05em 1.4em;border-radius:6px;white-space:nowrap;
+       cursor:pointer;transition:transform 160ms var(--ease-out),background-color 200ms ease;display:inline-flex;gap:.6em;align-items:center}
+  .btn:active{transform:scale(.97)}
+  .btn .ar{display:inline-block;transition:transform 200ms var(--ease-out)}
+  .btn:hover .ar{transform:translateX(3px)}
+  .btn.p{background:var(--navy);color:var(--paper)} .btn.p:hover{background:#222c6e}
+  .btn.g{border:1px solid var(--navy);color:var(--navy)}
+  table{width:100%;border-collapse:collapse}
+  td{padding:1.05cqw 0;border-top:1px solid var(--rule);font:500 clamp(9px,1.05cqw,12px)/1.3 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+  tr:last-child td{border-bottom:1px solid var(--rule)}
+  td small{display:block;color:var(--ink-soft);font-weight:400;letter-spacing:.02em;margin-top:.3em;text-transform:none;font-family:'Geist',sans-serif;font-size:clamp(10px,1.05cqw,12px)}
+  td.n{text-align:right;white-space:nowrap;font:650 2.5cqw/1 'Geist',sans-serif;letter-spacing:-.035em;text-transform:none;font-variant-numeric:tabular-nums}
+  .old{position:relative;display:inline-block;transition:color 400ms ease}
+  .old::after{content:"";position:absolute;left:-2%;right:-2%;top:52%;height:2px;background:currentColor;transform-origin:left;transform:scaleX(var(--st,1));transition:transform 380ms var(--ease-out)}
+  .old.faded{color:rgba(42,53,130,.65)}
+  .arr{display:inline-block;color:var(--orange);margin:0 .35em;font-weight:400;transition:opacity 260ms ease,transform 320ms var(--ease-out)}
+  .new{display:inline-block;min-width:2.6ch;text-align:left;transition:opacity 260ms ease}
+  .coda{margin-top:1.3cqw;font:500 clamp(11px,1.3cqw,15px)/1.4 'Geist',sans-serif;color:var(--navy);transition:opacity 500ms ease,transform 500ms var(--ease-out)}
+
+  .band{background:var(--night);color:var(--paper);padding:4.2cqw 3.2cqw 4.4cqw;background-image:radial-gradient(60cqw 30cqw at 88% 0%,rgba(42,53,130,.6),transparent 70%)}
+  .band .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:4.5cqw;align-items:center}
+  .band .k{font-size:clamp(9px,1.02cqw,12px);font-weight:500;color:var(--orange)}
+  .band h2{font:800 4.3cqw/1 'Archivo',sans-serif;font-stretch:112%;letter-spacing:-.035em;margin:1.4cqw 0 0;color:var(--paper)}
+  .band p{font:400 clamp(12px,1.45cqw,17px)/1.5 'Archivo',sans-serif;margin:1.6cqw 0 0;color:rgba(243,240,232,.86);max-width:40ch}
+  .band .btn.o{background:var(--orange);color:var(--night);margin-top:1.8cqw}
+  .claim{background:var(--paper);color:var(--navy);border-radius:10px;padding:2cqw;box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.35)}
+  .claim .q{font-size:clamp(9px,1cqw,11px);font-weight:500;color:var(--ink-soft)}
+  .claim .ans{font:400 clamp(13px,1.75cqw,20px)/1.45 'Geist',sans-serif;margin:1cqw 0 1.4cqw}
+  .claim mark{background:none;color:var(--navy);font-weight:650;position:relative;padding:0 .05em}
+  .claim mark::after{content:"";position:absolute;left:0;right:0;bottom:-.08em;height:3px;background:var(--orange);transform-origin:left;transform:scaleX(var(--mk,1));transition:transform 420ms var(--ease-out)}
+  .claim .ans sup{font:500 .6em 'Geist Mono',monospace;color:var(--ink-soft)}
+  .claim .v{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap;padding-top:1.2cqw;border-top:1px solid var(--rule)}
+  .chip{font:600 clamp(9px,.98cqw,11px)/1 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.07em;padding:.6em .8em;border-radius:4px;background:var(--night);color:var(--orange);
+        transition:opacity 220ms ease,transform 320ms var(--ease-out);transform-origin:left center}
+  .ev{font:400 clamp(11px,1.2cqw,13px)/1.45 'Geist',sans-serif;transition:opacity 300ms ease,transform 380ms var(--ease-out)}
+  .ev b{font-weight:650}
+  .risk{margin-top:1.2cqw;display:grid;grid-template-columns:auto 1fr auto;gap:1cqw;align-items:center;font-size:clamp(9px,.98cqw,11px);font-weight:500;color:var(--navy)}
+  .risk .bar{height:6px;border-radius:3px;background:rgba(42,53,130,.15);overflow:hidden}
+  .risk .bar i{display:block;height:100%;width:100%;background:var(--navy);transform-origin:left;transform:scaleX(var(--rk,.91));transition:transform 700ms var(--ease-out)}
+  .risk .val{font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+
+  .work{background:var(--paper);color:var(--navy);padding:2.4cqw 3.2cqw}
+  .item{display:grid;grid-template-columns:4cqw 1.1fr 1.6fr auto;gap:2cqw;align-items:baseline;padding:1.6cqw 0;border-bottom:1px solid var(--rule);cursor:pointer}
+  .item:first-child{border-top:1px solid var(--rule)}
+  .item .t{font:700 2.6cqw/1 'Geist',sans-serif;letter-spacing:-.035em;transition:transform 200ms var(--ease-out)}
+  .item .d{font:400 clamp(11px,1.25cqw,14px)/1.45 'Geist',sans-serif;color:var(--ink-soft)}
+  .item .no,.item .go{font:500 clamp(9px,1.02cqw,12px)/1 'Geist Mono',monospace;color:var(--ink-soft)}
+  .item .go{transition:transform 200ms var(--ease-out),color 200ms ease}
+  @media (hover:hover) and (pointer:fine){ .item:hover .t{transform:translateX(.5cqw)} .item:hover .go{transform:translateX(4px);color:var(--navy)} }
+
+  /* pre-animation states (set by JS only when motion is allowed) */
+  .pre .w{opacity:0;transform:translateY(.35em)}
+  .pre u{--ul:0}
+  .pre .old{--st:0}
+  .pre .arr{opacity:0;transform:translateX(-6px)}
+  .pre .coda{opacity:0;transform:translateY(6px)}
+  .pre-band mark{--mk:0}
+  .pre-band .chip{opacity:0;transform:scale(.95)}
+  .pre-band .ev{opacity:0;transform:translateX(-6px)}
+  .pre-band .bar i{--rk:0}
+
+  .controls{display:flex;gap:.6rem;align-items:center;margin:.25rem 0 1rem;flex-wrap:wrap}
+  .controls button{font:500 13px/1 system-ui;padding:.6rem .9rem;border-radius:6px;border:1px solid #555;background:#2d2d2f;color:#fff;cursor:pointer}
+  .controls button:active{transform:scale(.97)}
+  .notes{margin-top:1.25rem;font-size:.9rem;line-height:1.6}
+  .notes li{margin-bottom:.4rem}
+</style>
+
+<h2>Motion prototype: watch the numbers get smaller</h2>
+<p class="subtitle">This is real motion, using the curves from Emil Kowalski's guide. Press Replay to watch it again. Then scroll to the navy band to see the checker at work, and hover the project rows at the bottom.</p>
+<div class="controls"><button id="replay">↻ Replay hero</button><button id="replayBand">↻ Replay checker</button><span style="font-size:.85rem;opacity:.75">If your system has "reduce motion" turned on, everything shows in its final state instantly. That's deliberate.</span></div>
+
+<div class="page">
+  <section class="hero" id="hero">
+    <div class="strip mono">
+      <span>Yug Vyas · Data science & ML</span><span>Work · About · Résumé</span>
+      <span>Vadodara · <span class="ist">--:--</span> IST</span><span><span class="dot"></span>Open to Summer 2027 internships</span>
+    </div>
+    <div class="who"><b>Yug Vyas</b><span class="mono">Data science & ML student · IIT Jodhpur (online) + ITM Baroda · 2028</span></div>
+    <h1 class="head" id="head">Every number on this site got <u>smaller</u> when I checked it.</h1>
+    <div class="below">
+      <div>
+        <p class="lede">I build machine-learning systems, then try to break their results: leakage, duplicate data, drift, benchmarks that flatter. What's left is what I publish.</p>
+        <div class="ctas"><span class="btn p">Read the FinRAG-Guard case study <span class="ar">→</span></span><span class="btn g">See all work ↓</span></div>
+      </div>
+      <div>
+        <table>
+          <tr><td>FinRAG-Guard<small>Hallucinations caught: planted errors → real LLM answers</small></td><td class="n" data-from="91" data-to="76" data-dec="0" data-suf="%"><span class="old">91%</span><span class="arr">→</span><span class="new">76%</span></td></tr>
+          <tr><td>Veridyx<small>PR-AUC: random split → leak-free split</small></td><td class="n" data-from="0.85" data-to="0.77" data-dec="2" data-suf=""><span class="old">0.85</span><span class="arr">→</span><span class="new">0.77</span></td></tr>
+          <tr><td>PriceXplain<small>R²: with target leakage → after fixing it</small></td><td class="n" data-from="0.97" data-to="0.71" data-dec="2" data-suf=""><span class="old">0.97</span><span class="arr">→</span><span class="new">0.71</span></td></tr>
+        </table>
+        <div class="coda">Smaller, but true. These are the numbers I stand behind.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="band">
+    <div class="grid">
+      <div>
+        <div class="k mono">Featured · FinRAG-Guard · Dec 2026</div>
+        <h2>It reads AI answers like an analyst with the filing open.</h2>
+        <p>Ask about a company's annual report and every sentence of the answer comes with a source. Then a checker tests each claim against that source: right number, right scale, right year.</p>
+        <span class="btn o">Read the case study <span class="ar">→</span></span>
+      </div>
+      <div class="claim">
+        <div class="q mono">Q · What was Company X's total revenue in fiscal 2024?</div>
+        <div class="ans">Total revenue was <mark>$97.7 billion</mark> in fiscal 2024.<sup>[2]</sup></div>
+        <div class="v"><span class="chip">Contradicted</span><span class="ev">Source [2], Item 8 says <b>$96.8 billion</b>.</span></div>
+        <div class="risk mono"><span>Risk</span><span class="bar"><i></i></span><span class="val">0.91</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="item"><span class="no">01</span><span class="t">FinRAG-Guard</span><span class="d">AI answers about SEC filings, fact-checked claim by claim.</span><span class="go">→</span></div>
+    <div class="item"><span class="no">02</span><span class="t">Veridyx</span><span class="d">Fake-job detector that shows why published scores are too good.</span><span class="go">→</span></div>
+  </section>
+</div>
+
+<ul class="notes">
+  <li><b>Hero (plays once per visit):</b> the headline's words rise in, then the orange line draws under "smaller". Then each row of the table plays the site's whole idea: the old number stands, gets crossed out, and the new one counts <i>down</i> to the honest value.</li>
+  <li><b>Navy band (plays once, when you scroll to it):</b> the checker reads the claim, underlines the wrong figure, stamps it Contradicted, shows the source's figure, and fills the risk bar. The motion explains the product.</li>
+  <li><b>Things you use often stay quick:</b> buttons press down slightly (160 ms), and row hovers nudge by a few pixels (200 ms). Nothing animates while you're reading a case study.</li>
+</ul>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.getElementById('hero'), band = document.getElementById('band'), head = document.getElementById('head');
+  var EO = function(t){ return 1 - Math.pow(1 - t, 4); };
+
+  // split headline into words (keep the <u>)
+  (function split(){
+    var out = [];
+    head.childNodes.forEach(function(n){
+      if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(function(p){ if (!p) return; out.push(/^\s+$/.test(p) ? document.createTextNode(p) : Object.assign(document.createElement('span'), {className:'w', textContent:p})); });
+      else { var w = document.createElement('span'); w.className = 'w'; w.appendChild(n.cloneNode(true)); out.push(w); }
+    });
+    head.textContent = ''; out.forEach(function(n){ head.appendChild(n); });
+  })();
+
+  function count(el, from, to, dec, suf, ms, delay){
+    setTimeout(function(){
+      var t0 = performance.now();
+      (function step(now){
+        var k = Math.min(1, (now - t0) / ms), v = from + (to - from) * EO(k);
+        el.textContent = v.toFixed(dec) + suf;
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }, delay);
+  }
+
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+  function playHero(){
+    timers.forEach(clearTimeout); timers = [];
+    if (reduce) return;
+    hero.classList.add('pre');
+    var words = head.querySelectorAll('.w');
+    words.forEach(function(w){ w.style.transition = 'none'; });
+    hero.querySelectorAll('.old').forEach(function(o){ o.classList.remove('faded'); });
+    hero.querySelectorAll('td.n').forEach(function(td){ var n = td.querySelector('.new'); n.textContent = (+td.dataset.from).toFixed(+td.dataset.dec) + td.dataset.suf; n.style.transition = 'none'; n.style.opacity = 0; void n.offsetWidth; n.style.transition = ''; });
+    void hero.offsetWidth;
+    words.forEach(function(w, i){ w.style.transition = 'opacity 420ms ease ' + (i*45) + 'ms, transform 560ms cubic-bezier(0.23,1,0.32,1) ' + (i*45) + 'ms'; });
+    var u = hero.querySelector('u'); u.style.setProperty('--ul', 0);
+    requestAnimationFrame(function(){ hero.classList.remove('pre'); });   // words rise
+    // underline draws after the last word lands
+    later(function(){ tweenVar(u, '--ul', 0, 1, 520); }, words.length*45 + 260);
+
+    // rows
+    var rows = hero.querySelectorAll('td.n'), base = words.length*45 + 600;
+    rows.forEach(function(td){ td.querySelector('.old').style.setProperty('--st', 0); var a = td.querySelector('.arr'); a.style.opacity = 0; a.style.transform = 'translateX(-6px)'; });
+    var coda = hero.querySelector('.coda'); coda.style.opacity = 0; coda.style.transform = 'translateY(6px)';
+    rows.forEach(function(td, i){
+      var d = base + i*260, old = td.querySelector('.old'), arr = td.querySelector('.arr'), nw = td.querySelector('.new');
+      later(function(){ tweenVar(old, '--st', 0, 1, 380); old.classList.add('faded'); }, d);
+      later(function(){ arr.style.opacity = 1; arr.style.transform = 'none'; nw.style.opacity = 1; count(nw, +td.dataset.from, +td.dataset.to, +td.dataset.dec, td.dataset.suf, 900, 0); }, d + 220);
+    });
+    later(function(){ coda.style.opacity = 1; coda.style.transform = 'none'; }, base + rows.length*260 + 900);
+  }
+
+  function tweenVar(el, prop, a, b, ms){
+    var t0 = performance.now();
+    (function step(now){ var k = Math.min(1,(now-t0)/ms); el.style.setProperty(prop, a + (b-a)*EO(k)); if (k<1) requestAnimationFrame(step); })(t0);
+  }
+
+  function playBand(){
+    if (reduce) return;
+    var mk = band.querySelector('mark'), chip = band.querySelector('.chip'), ev = band.querySelector('.ev'), val = band.querySelector('.val'), bar = band.querySelector('.bar i');
+    mk.style.setProperty('--mk', 0); chip.style.opacity = 0; chip.style.transform = 'scale(.95)'; ev.style.opacity = 0; ev.style.transform = 'translateX(-6px)';
+    bar.style.transition = 'none'; bar.style.setProperty('--rk', 0); val.textContent = '0.00';
+    setTimeout(function(){ tweenVar(mk, '--mk', 0, 1, 420); }, 350);
+    setTimeout(function(){ chip.style.opacity = 1; chip.style.transform = 'none'; }, 850);
+    setTimeout(function(){ ev.style.opacity = 1; ev.style.transform = 'none'; }, 1050);
+    setTimeout(function(){ tweenVar(bar, '--rk', 0, .91, 700); count(val, 0, .91, 2, '', 700, 0); }, 1250);
+  }
+
+  playHero();
+  var seen = false;
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !seen){ seen = true; playBand(); } }); }, {threshold:.45});
+  io.observe(band);
+  document.getElementById('replay').onclick = playHero;
+  document.getElementById('replayBand').onclick = function(){ band.scrollIntoView({block:'center'}); setTimeout(playBand, 300); };
+
+  function t(){ var s = new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}); document.querySelectorAll('.ist').forEach(function(e){ e.textContent = s; }); }
+  t(); setInterval(t, 15000);
+})();
+</script>
