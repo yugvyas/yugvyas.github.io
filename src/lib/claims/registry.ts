@@ -1,9 +1,9 @@
 import type { Claim } from './types';
-import { finragClaims } from '../../data/claims/finrag-guard';
-import { veridyxClaims } from '../../data/claims/veridyx';
-import { pricexplainClaims } from '../../data/claims/pricexplain';
+import { finragClaims } from '../../data/claims/finrag-guard.ts';
+import { veridyxClaims } from '../../data/claims/veridyx.ts';
+import { pricexplainClaims } from '../../data/claims/pricexplain.ts';
 
-export { formatClaim, sourceUrl } from './format';
+export { formatClaim, sourceUrl } from './format.ts';
 
 const PRIVATE_ALLOWED_PAGES = ['/work/withyou', '/about'];
 
@@ -45,13 +45,21 @@ validateClaims(staticClaims);
 const staticMap = new Map(staticClaims.map((c) => [c.id, c]));
 const liveMap = new Map<string, Claim>();
 
-/** Adds build-time fetched claims (Task 9). Consulted after the static registry. */
+/**
+ * Adds build-time fetched claims (Task 9). Consulted after the static registry.
+ * The whole batch is validated first; on any error nothing is inserted.
+ */
 export function registerLiveClaims(claims: Claim[]): void {
   validateClaims(claims);
   for (const c of claims) {
-    if (staticMap.has(c.id)) throw new Error(`Duplicate claim id: ${c.id}`);
-    liveMap.set(c.id, c);
+    if (staticMap.has(c.id) || liveMap.has(c.id)) throw new Error(`Duplicate claim id: ${c.id}`);
   }
+  for (const c of claims) liveMap.set(c.id, c);
+}
+
+/** Static claims followed by any registered live claims. */
+export function allClaims(): Claim[] {
+  return [...staticMap.values(), ...liveMap.values()];
 }
 
 export function getClaim(id: string): Claim {

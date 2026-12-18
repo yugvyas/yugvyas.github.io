@@ -7,6 +7,7 @@ import {
   assertPair,
   assertPrivateAllowed,
   validateClaims,
+  allClaims,
 } from '../../src/lib/claims/registry';
 import type { Claim, PublicSource } from '../../src/lib/claims/types';
 
@@ -124,5 +125,41 @@ describe('validateClaims', () => {
     expect(() =>
       validateClaims([claim({ source: { ...pub, kind: 'lines', key: undefined } })]),
     ).toThrow(/lines/);
+  });
+});
+
+describe('formatClaim decimal ties', () => {
+  it('rounds decimal ties away from zero as written in decimal', () => {
+    expect(formatClaim(claim({ value: 0.145, format: 'pct0' }))).toBe('15%');
+    expect(formatClaim(claim({ value: 1.005, format: 'dec2' }))).toBe('1.01');
+    expect(formatClaim(claim({ value: -1.005, format: 'dec2' }))).toBe('-1.01');
+  });
+  it('never prints negative zero', () => {
+    expect(formatClaim(claim({ value: -0.2, format: 'int' }))).toBe('0');
+    expect(formatClaim(claim({ value: -0.001, format: 'dec2' }))).toBe('0.00');
+    expect(formatClaim(claim({ value: -0.001, format: 'pct0' }))).toBe('0%');
+    expect(formatClaim(claim({ value: -0.2, format: 'intComma' }))).toBe('0');
+  });
+  it('keeps the home display strings', () => {
+    expect(formatClaim(claim({ value: 0.91, format: 'pct0' }))).toBe('91%');
+    expect(formatClaim(claim({ value: 1587, format: 'intComma' }))).toBe('1,587');
+  });
+});
+
+describe('registerLiveClaims atomicity', () => {
+  it('rejects a collision with a static claim and inserts nothing', () => {
+    const staticId = allClaims().find((c) => c.id !== 'zz-live-ok-1')!.id;
+    expect(() =>
+      registerLiveClaims([claim({ id: 'zz-live-ok-1' }), claim({ id: staticId })]),
+    ).toThrow(/Duplicate claim id/);
+    expect(() => getClaim('zz-live-ok-1')).toThrow(/Unknown claim/);
+  });
+  it('rejects a collision with an already-registered live claim and inserts nothing', () => {
+    registerLiveClaims([claim({ id: 'zz-live-a' })]);
+    expect(() =>
+      registerLiveClaims([claim({ id: 'zz-live-b' }), claim({ id: 'zz-live-a', value: 9 })]),
+    ).toThrow(/Duplicate claim id/);
+    expect(() => getClaim('zz-live-b')).toThrow(/Unknown claim/);
+    expect(getClaim('zz-live-a').value).toBe(1);
   });
 });

@@ -1,9 +1,14 @@
 import type { Claim, PublicSource } from './types';
 
-/** Round half away from zero at `digits` decimal places. */
+/**
+ * Round half away from zero as the number is written in decimal. The product is
+ * pre-rounded to 15 significant digits so 1.005 * 100 (100.49999999999999) ties correctly.
+ * Never returns negative zero.
+ */
 function roundHalfAway(x: number, digits: number): number {
   const f = 10 ** digits;
-  return (Math.sign(x) * Math.round(Math.abs(x) * f)) / f;
+  const r = (Math.sign(x) * Math.round(Number(Math.abs(x * f).toPrecision(15)))) / f;
+  return r === 0 ? 0 : r;
 }
 
 export function formatClaim(c: Claim): string {
