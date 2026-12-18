@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/design-reference/about-photo.html"
+        ],
+        "createdAt": "2026-12-18T16:22:27.540Z",
+        "reason": "user confirmed: Yug agreed to keep the paper background (taste-skill proposal, 2026-12-18); reference mockup"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/design-reference/direction-v3.html"
+        ],
+        "createdAt": "2026-12-18T16:22:27.554Z",
+        "reason": "reference mockup only; flagged lines are intentionally faded struck-through large numbers measured at 3.82:1 and 4.06:1 (pass large-text 3:1)"
+      }
+    ]
+  }
+}
