@@ -1,0 +1,576 @@
+{
+  "companies": 2387,
+  "currently_open": 1012,
+  "days_of_history": 135,
+  "generated_at": "2026-12-18T16:23:22+00:00",
+  "run_date": "2026-12-18",
+  "skill_trend": [
+    {
+      "share": 0.2349,
+      "skill": "ETL",
+      "week": "2026-08-03"
+    },
+    {
+      "share": 0.3419,
+      "skill": "LLM",
+      "week": "2026-08-03"
+    },
+    {
+      "share": 0.5794,
+      "skill": "Machine Learning",
+      "week": "2026-08-03"
+    },
+    {
+      "share": 0.4117,
+      "skill": "Python",
+      "week": "2026-08-03"
+    },
+    {
+      "share": 0.2986,
+      "skill": "SQL",
+      "week": "2026-08-03"
+    },
+    {
+      "share": 0.2246,
+      "skill": "ETL",
+      "week": "2026-08-10"
+    },
+    {
+      "share": 0.3155,
+      "skill": "LLM",
+      "week": "2026-08-10"
+    },
+    {
+      "share": 0.5476,
+      "skill": "Machine Learning",
+      "week": "2026-08-10"
+    },
+    {
+      "share": 0.39,
+      "skill": "Python",
+      "week": "2026-08-10"
+    },
+    {
+      "share": 0.2756,
+      "skill": "SQL",
+      "week": "2026-08-10"
+    },
+    {
+      "share": 0.2386,
+      "skill": "ETL",
+      "week": "2026-08-17"
+    },
+    {
+      "share": 0.3352,
+      "skill": "LLM",
+      "week": "2026-08-17"
+    },
+    {
+      "share": 0.5244,
+      "skill": "Machine Learning",
+      "week": "2026-08-17"
+    },
+    {
+      "share": 0.415,
+      "skill": "Python",
+      "week": "2026-08-17"
+    },
+    {
+      "share": 0.2908,
+      "skill": "SQL",
+      "week": "2026-08-17"
+    },
+    {
+      "share": 0.2394,
+      "skill": "ETL",
+      "week": "2026-08-24"
+    },
+    {
+      "share": 0.3296,
+      "skill": "LLM",
+      "week": "2026-08-24"
+    },
+    {
+      "share": 0.5507,
+      "skill": "Machine Learning",
+      "week": "2026-08-24"
+    },
+    {
+      "share": 0.4238,
+      "skill": "Python",
+      "week": "2026-08-24"
+    },
+    {
+      "share": 0.2858,
+      "skill": "SQL",
+      "week": "2026-08-24"
+    },
+    {
+      "share": 0.2392,
+      "skill": "ETL",
+      "week": "2026-08-31"
+    },
+    {
+      "share": 0.3318,
+      "skill": "LLM",
+      "week": "2026-08-31"
+    },
+    {
+      "share": 0.5457,
+      "skill": "Machine Learning",
+      "week": "2026-08-31"
+    },
+    {
+      "share": 0.4325,
+      "skill": "Python",
+      "week": "2026-08-31"
+    },
+    {
+      "share": 0.2959,
+      "skill": "SQL",
+      "week": "2026-08-31"
+    },
+    {
+      "share": 0.2366,
+      "skill": "ETL",
+      "week": "2026-09-07"
+    },
+    {
+      "share": 0.331,
+      "skill": "LLM",
+      "week": "2026-09-07"
+    },
+    {
+      "share": 0.5492,
+      "skill": "Machine Learning",
+      "week": "2026-09-07"
+    },
+    {
+      "share": 0.4548,
+      "skill": "Python",
+      "week": "2026-09-07"
+    },
+    {
+      "share": 0.3209,
+      "skill": "SQL",
+      "week": "2026-09-07"
+    },
+    {
+      "share": 0.2346,
+      "skill": "ETL",
+      "week": "2026-09-14"
+    },
+    {
+      "share": 0.3319,
+      "skill": "LLM",
+      "week": "2026-09-14"
+    },
+    {
+      "share": 0.5658,
+      "skill": "Machine Learning",
+      "week": "2026-09-14"
+    },
+    {
+      "share": 0.4599,
+      "skill": "Python",
+      "week": "2026-09-14"
+    },
+    {
+      "share": 0.3166,
+      "skill": "SQL",
+      "week": "2026-09-14"
+    },
+    {
+      "share": 0.2304,
+      "skill": "ETL",
+      "week": "2026-09-21"
+    },
+    {
+      "share": 0.3355,
+      "skill": "LLM",
+      "week": "2026-09-21"
+    },
+    {
+      "share": 0.5627,
+      "skill": "Machine Learning",
+      "week": "2026-09-21"
+    },
+    {
+      "share": 0.4487,
+      "skill": "Python",
+      "week": "2026-09-21"
+    },
+    {
+      "share": 0.2973,
+      "skill": "SQL",
+      "week": "2026-09-21"
+    },
+    {
+      "share": 0.2342,
+      "skill": "ETL",
+      "week": "2026-09-28"
+    },
+    {
+      "share": 0.3198,
+      "skill": "LLM",
+      "week": "2026-09-28"
+    },
+    {
+      "share": 0.5336,
+      "skill": "Machine Learning",
+      "week": "2026-09-28"
+    },
+    {
+      "share": 0.4318,
+      "skill": "Python",
+      "week": "2026-09-28"
+    },
+    {
+      "share": 0.3021,
+      "skill": "SQL",
+      "week": "2026-09-28"
+    },
+    {
+      "share": 0.2286,
+      "skill": "ETL",
+      "week": "2026-10-05"
+    },
+    {
+      "share": 0.3216,
+      "skill": "LLM",
+      "week": "2026-10-05"
+    },
+    {
+      "share": 0.5223,
+      "skill": "Machine Learning",
+      "week": "2026-10-05"
+    },
+    {
+      "share": 0.4438,
+      "skill": "Python",
+      "week": "2026-10-05"
+    },
+    {
+      "share": 0.3068,
+      "skill": "SQL",
+      "week": "2026-10-05"
+    },
+    {
+      "share": 0.2147,
+      "skill": "ETL",
+      "week": "2026-10-12"
+    },
+    {
+      "share": 0.3179,
+      "skill": "LLM",
+      "week": "2026-10-12"
+    },
+    {
+      "share": 0.5369,
+      "skill": "Machine Learning",
+      "week": "2026-10-12"
+    },
+    {
+      "share": 0.4365,
+      "skill": "Python",
+      "week": "2026-10-12"
+    },
+    {
+      "share": 0.3006,
+      "skill": "SQL",
+      "week": "2026-10-12"
+    },
+    {
+      "share": 0.2404,
+      "skill": "ETL",
+      "week": "2026-10-19"
+    },
+    {
+      "share": 0.3314,
+      "skill": "LLM",
+      "week": "2026-10-19"
+    },
+    {
+      "share": 0.5583,
+      "skill": "Machine Learning",
+      "week": "2026-10-19"
+    },
+    {
+      "share": 0.4478,
+      "skill": "Python",
+      "week": "2026-10-19"
+    },
+    {
+      "share": 0.314,
+      "skill": "SQL",
+      "week": "2026-10-19"
+    },
+    {
+      "share": 0.2042,
+      "skill": "ETL",
+      "week": "2026-10-26"
+    },
+    {
+      "share": 0.3424,
+      "skill": "LLM",
+      "week": "2026-10-26"
+    },
+    {
+      "share": 0.5663,
+      "skill": "Machine Learning",
+      "week": "2026-10-26"
+    },
+    {
+      "share": 0.4617,
+      "skill": "Python",
+      "week": "2026-10-26"
+    },
+    {
+      "share": 0.281,
+      "skill": "SQL",
+      "week": "2026-10-26"
+    },
+    {
+      "share": 0.2045,
+      "skill": "ETL",
+      "week": "2026-11-02"
+    },
+    {
+      "share": 0.3467,
+      "skill": "LLM",
+      "week": "2026-11-02"
+    },
+    {
+      "share": 0.5533,
+      "skill": "Machine Learning",
+      "week": "2026-11-02"
+    },
+    {
+      "share": 0.4595,
+      "skill": "Python",
+      "week": "2026-11-02"
+    },
+    {
+      "share": 0.2727,
+      "skill": "SQL",
+      "week": "2026-11-02"
+    },
+    {
+      "share": 0.2236,
+      "skill": "ETL",
+      "week": "2026-11-09"
+    },
+    {
+      "share": 0.3511,
+      "skill": "LLM",
+      "week": "2026-11-09"
+    },
+    {
+      "share": 0.552,
+      "skill": "Machine Learning",
+      "week": "2026-11-09"
+    },
+    {
+      "share": 0.4581,
+      "skill": "Python",
+      "week": "2026-11-09"
+    },
+    {
+      "share": 0.2698,
+      "skill": "SQL",
+      "week": "2026-11-09"
+    },
+    {
+      "share": 0.2322,
+      "skill": "ETL",
+      "week": "2026-11-16"
+    },
+    {
+      "share": 0.3565,
+      "skill": "LLM",
+      "week": "2026-11-16"
+    },
+    {
+      "share": 0.5504,
+      "skill": "Machine Learning",
+      "week": "2026-11-16"
+    },
+    {
+      "share": 0.4519,
+      "skill": "Python",
+      "week": "2026-11-16"
+    },
+    {
+      "share": 0.261,
+      "skill": "SQL",
+      "week": "2026-11-16"
+    },
+    {
+      "share": 0.208,
+      "skill": "ETL",
+      "week": "2026-11-23"
+    },
+    {
+      "share": 0.356,
+      "skill": "LLM",
+      "week": "2026-11-23"
+    },
+    {
+      "share": 0.5456,
+      "skill": "Machine Learning",
+      "week": "2026-11-23"
+    },
+    {
+      "share": 0.4428,
+      "skill": "Python",
+      "week": "2026-11-23"
+    },
+    {
+      "share": 0.2484,
+      "skill": "SQL",
+      "week": "2026-11-23"
+    },
+    {
+      "share": 0.226,
+      "skill": "ETL",
+      "week": "2026-11-30"
+    },
+    {
+      "share": 0.3802,
+      "skill": "LLM",
+      "week": "2026-11-30"
+    },
+    {
+      "share": 0.5367,
+      "skill": "Machine Learning",
+      "week": "2026-11-30"
+    },
+    {
+      "share": 0.4284,
+      "skill": "Python",
+      "week": "2026-11-30"
+    },
+    {
+      "share": 0.2477,
+      "skill": "SQL",
+      "week": "2026-11-30"
+    },
+    {
+      "share": 0.1918,
+      "skill": "ETL",
+      "week": "2026-12-07"
+    },
+    {
+      "share": 0.3563,
+      "skill": "LLM",
+      "week": "2026-12-07"
+    },
+    {
+      "share": 0.5411,
+      "skill": "Machine Learning",
+      "week": "2026-12-07"
+    },
+    {
+      "share": 0.4332,
+      "skill": "Python",
+      "week": "2026-12-07"
+    },
+    {
+      "share": 0.2215,
+      "skill": "SQL",
+      "week": "2026-12-07"
+    },
+    {
+      "share": 0.1984,
+      "skill": "ETL",
+      "week": "2026-12-14"
+    },
+    {
+      "share": 0.3537,
+      "skill": "LLM",
+      "week": "2026-12-14"
+    },
+    {
+      "share": 0.565,
+      "skill": "Machine Learning",
+      "week": "2026-12-14"
+    },
+    {
+      "share": 0.4442,
+      "skill": "Python",
+      "week": "2026-12-14"
+    },
+    {
+      "share": 0.22,
+      "skill": "SQL",
+      "week": "2026-12-14"
+    }
+  ],
+  "sources": 4,
+  "top_skills": [
+    {
+      "postings": 4011,
+      "skill": "Machine Learning"
+    },
+    {
+      "postings": 2626,
+      "skill": "ETL"
+    },
+    {
+      "postings": 2296,
+      "skill": "Python"
+    },
+    {
+      "postings": 1882,
+      "skill": "LLM"
+    },
+    {
+      "postings": 1730,
+      "skill": "SQL"
+    },
+    {
+      "postings": 1222,
+      "skill": "Apache Spark"
+    },
+    {
+      "postings": 1155,
+      "skill": "Statistics"
+    },
+    {
+      "postings": 1037,
+      "skill": "Data Quality"
+    },
+    {
+      "postings": 1025,
+      "skill": "Databricks"
+    },
+    {
+      "postings": 972,
+      "skill": "AWS"
+    },
+    {
+      "postings": 854,
+      "skill": "Azure"
+    },
+    {
+      "postings": 643,
+      "skill": "GCP"
+    },
+    {
+      "postings": 612,
+      "skill": "A/B Testing"
+    },
+    {
+      "postings": 587,
+      "skill": "Snowflake"
+    },
+    {
+      "postings": 511,
+      "skill": "Big Data"
+    }
+  ],
+  "total_observations": 142207,
+  "unique_postings": 12466,
+  "commit": "f6ef8eea1910ad30a2ef819c31cedfc1056dd93a",
+  "fetchedAt": "2026-12-18T16:23:22+00:00"
+}
