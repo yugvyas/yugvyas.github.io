@@ -74,4 +74,37 @@ describe('lintMdx', () => {
   it('handles CRLF line endings', () => {
     expect(lines('a\r\nb 55\r\n')).toEqual([2]);
   });
+
+  it('masks multi-line fences and checks prose after the closing fence', () => {
+    const src = 'a\n```\nx=1\ny = 12345\nz = 6789\n```\nprose hit 99% here\nmore 88';
+    expect(lines(src)).toEqual([7, 8]);
+  });
+
+  it('handles two fences with prose between, longer fences and ~~~', () => {
+    const src = ['```', '11', '```', 'mid 22', '~~~~', '33', '~~~', '44', '~~~~', 'end 55'].join('\n');
+    expect(lines(src)).toEqual([4, 10]);
+  });
+
+  it('masks an unclosed fence to the end of the file', () => {
+    expect(lines('x\n```\n1234\n5678')).toEqual([]);
+  });
+
+  it('checks prose lines that merely start with import/export', () => {
+    expect(lines('we saw the\nexport job handle 500 rows')).toEqual([2]);
+    expect(lines('so\n\nimport 500 rows now')).toEqual([3]);
+  });
+
+  it('masks multi-line import and export statements', () => {
+    const src = "import {\n  A2026,\n  B2027,\n} from '../x.astro';\n\nexport const meta = {\n  year: 2026,\n};\n\nreal 77";
+    expect(lines(src)).toEqual([10]);
+  });
+
+  it('checks link title text but not the URL', () => {
+    expect(lines('[a](https://x/2026 "76% faster")')).toEqual([1]);
+  });
+
+  it('masks attribute values only inside JSX tags, not in prose', () => {
+    expect(lines('he said x="2026" loudly')).toEqual([1]);
+    expect(lines('<Figure\n  alt="v 2026"\n  src="/a-2027.png"\n/>')).toEqual([]);
+  });
 });

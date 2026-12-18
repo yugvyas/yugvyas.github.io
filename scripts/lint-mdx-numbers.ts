@@ -14,26 +14,71 @@ export interface Finding {
 // line numbers in the masked copy match the original source.
 const blank = (s: string) => s.replace(/[^\r\n]/g, ' ');
 
+const FRONTMATTER = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+
+// Fenced code, line-based: a closing fence is the same character, at least as
+// long as the opener, with nothing after it. An unclosed fence runs to the end.
+function maskFences(lines: string[]): void {
+  let open: { ch: string; len: number } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/\r$/, '');
+    if (open) {
+      const close = line.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/);
+      if (close && close[1][0] === open.ch && close[1].length >= open.len) open = null;
+      lines[i] = blank(lines[i]);
+      continue;
+    }
+    const start = line.match(/^[ \t]{0,3}(`{3,}|~{3,})/);
+    if (start) {
+      open = { ch: start[1][0], len: start[1].length };
+      lines[i] = blank(lines[i]);
+    }
+  }
+}
+
+// ESM only counts at the start of a paragraph and only in an import/export
+// shape, so prose that begins with "export job ..." is still checked.
+const ESM_START =
+  /^(?:import\s*['"]|import\s+[\w*{][^'"]*?\bfrom\s*['"]|import\s*\{|import\s+[\w*]+\s*,?\s*(?:\{|$)|export\s+(?:const|let|var|function|class|default|async|\{|\*))/;
+
+function maskEsm(lines: string[]): void {
+  for (let i = 0; i < lines.length; i++) {
+    if (i > 0 && lines[i - 1].trim() !== '') continue;
+    if (!ESM_START.test(lines[i])) continue;
+    const isImport = lines[i].startsWith('import');
+    let depth = 0;
+    for (let j = i; j < lines.length && (j === i || lines[j].trim() !== ''); j++) {
+      const l = lines[j].replace(/\r$/, '');
+      for (const c of l) depth += '{(['.includes(c) ? 1 : '})]'.includes(c) ? -1 : 0;
+      lines[j] = blank(lines[j]);
+      if (isImport ? /['"][ \t]*;?[ \t]*$/.test(l) : depth <= 0) break;
+    }
+  }
+}
+
+const TAG = /<[A-Za-z][\w.:-]*(?:"[^"]*"|'[^']*'|\{[^}]*\}|[^>"'{])*>/g;
+const ATTR_VALUE = /("[^"]*"|'[^']*')/g;
+
 // Ordered: later patterns see earlier regions already blanked.
-const IGNORED: RegExp[] = [
-  /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/, // frontmatter (top of file only)
-  /^[ \t]*(```|~~~)[^\n]*\n[\s\S]*?(?:\n[ \t]*\1[^\n]*|$)/gm, // fenced code
-  /<!--[\s\S]*?-->/g, // HTML comments
-  /<Plain>[\s\S]*?<\/Plain>/g,
-  /<Claim\b[\s\S]*?\/>/g,
-  /`[^`\n]*`/g, // inline code
-  /^[ \t]*(?:import|export)\s[^\n]*/gm,
-  /\]\([^)\n]*\)/g, // markdown link / image URLs
-  /https?:\/\/[^\s)>\]"']+/g, // bare URLs
-  /[\w:.-]+=(?:"[^"\n]*"|'[^'\n]*')/g, // JSX attribute values
+const IGNORED: [RegExp, (m: string) => string][] = [
+  [/<!--[\s\S]*?-->/g, blank],
+  [/<Plain>[\s\S]*?<\/Plain>/g, blank],
+  [/<Claim\b[\s\S]*?\/>/g, blank],
+  [/`[^`\n]*`/g, blank], // inline code
+  [/\]\(\s*(?:<[^>\n]*>|[^)\s\n]*)/g, (m) => '](' + blank(m.slice(2))], // link URL, not its title
+  [/https?:\/\/[^\s)>\]"']+/g, blank], // bare URLs
+  [TAG, (m) => m.replace(ATTR_VALUE, blank)], // JSX attribute values, inside tags only
 ];
 
 // A number: digits with optional , or . groups. Flag when it has 2+ digits.
 const NUMBER = /\d+(?:[,.]\d+)*/g;
 
 export function lintMdx(source: string): Finding[] {
-  let masked = source;
-  for (const re of IGNORED) masked = masked.replace(re, blank);
+  const lines = source.replace(FRONTMATTER, blank).split('\n');
+  maskFences(lines);
+  maskEsm(lines);
+  let masked = lines.join('\n');
+  for (const [re, fn] of IGNORED) masked = masked.replace(re, fn);
 
   const original = source.split('\n');
   const findings: Finding[] = [];
