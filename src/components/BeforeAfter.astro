@@ -1,5 +1,6 @@
 ---
 import Claim from './Claim.astro';
+import Arrow from './Arrow.astro';
 import { getClaim, assertPair } from '../lib/claims/registry';
 
 interface Props {
@@ -9,24 +10,53 @@ interface Props {
 }
 
 const { before, after, page } = Astro.props;
-assertPair(getClaim(before), getClaim(after));
+const b = getClaim(before);
+const a = getClaim(after);
+assertPair(b, a);
 ---
 
-<span class="before-after">
-  <s class="old"><Claim id={before} page={page} /></s>
-  <svg class="arrow" viewBox="0 0 16 10" width="16" height="10" aria-hidden="true" focusable="false">
-    <path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
-  </svg>
-  <span class="new"><Claim id={after} page={page} /></span>
-</span>
+{/*
+  Screen readers hear "was 91%, now 76%"; the hidden words keep the relation the
+  strike and arrow show. Kept on one line so no stray spaces enter the text.
+  data-count-* are raw values for the count-down (Task 11); formatted with data-count-format.
+*/}
+<span class="before-after"><span class="visually-hidden">was </span><s class="old" data-reveal><Claim id={before} page={page} /></s><Arrow class="ba-arrow" data-reveal /><span class="visually-hidden">, now </span><span class="new" data-reveal data-count-from={b.value} data-count-to={a.value} data-count-format={a.format}><Claim id={after} page={page} /></span></span>
 
 <style>
   .before-after {
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.35em;
   }
-  .arrow {
+
+  /*
+   * The strike is drawn, not a text-decoration, so it can be animated with a transform.
+   * Faded to --text-struck (>= 3:1): use at large-text sizes only (spec §6.2).
+   */
+  .old {
+    position: relative;
+    color: var(--text-struck);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .old::after {
+    content: '';
+    position: absolute;
+    left: -0.06em;
+    right: -0.06em;
+    top: 52%;
+    height: max(2px, 0.06em);
+    background: currentColor;
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .ba-arrow {
     flex: none;
+    width: 0.45em;
+    min-width: 12px;
+    height: auto;
+    color: var(--orange);
   }
 </style>

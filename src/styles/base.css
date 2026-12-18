@@ -123,6 +123,66 @@ a {
   outline-color: var(--navy);
 }
 
+/* Read by screen readers, not drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Buttons (links styled as buttons). At least 44px tall to tap; they press
+ * to 0.97 (spec §10). The arrow inside is an SVG: the fonts have no arrow glyphs.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--navy);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+  font-weight: 550;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn .arrow {
+  flex: none;
+  width: 1em;
+  height: auto;
+}
+
+.btn-primary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--paper);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    text-decoration: none;
+  }
+}
+
 /* Shared page frame: content width and side margins. */
 .wrap {
   width: 100%;

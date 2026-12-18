@@ -1,0 +1,135 @@
+---
+// Spec §7.2 item 2. data-reveal / data-underline are hooks for the load motion (Task 11);
+// without it everything is drawn in its final state.
+import Arrow from '../Arrow.astro';
+import HonestTable from './HonestTable.astro';
+
+const headline = 'Every number on this site got smaller when I checked it.'.split(' ');
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <p class="who">
+    <span class="who-name" data-reveal>Yug Vyas</span>
+    <span class="who-role" data-reveal
+      >Data science &amp; ML student <span aria-hidden="true">·</span> IIT Jodhpur (online) + ITM Baroda <span
+        aria-hidden="true">·</span
+      > 2028</span
+    >
+  </p>
+  <h1 id="hero-title">
+    {
+      headline.map((word, i) => (
+        <>
+          {i > 0 && ' '}
+          {word === 'smaller' ? (
+            <span class="word underline" data-reveal data-underline>
+              {word}
+            </span>
+          ) : (
+            <span class="word" data-reveal>
+              {word}
+            </span>
+          )}
+        </>
+      ))
+    }
+  </h1>
+
+  <div class="below">
+    <div class="intro">
+      <p class="lede" data-reveal>
+        I build machine-learning systems, then try to break their results: leakage, duplicate data, drift,
+        benchmarks that flatter. What's left is what I publish.
+      </p>
+      <div class="ctas" data-reveal>
+        <a class="btn btn-primary" href="/work/finrag-guard">Read the FinRAG-Guard case study<Arrow /></a>
+        <a class="btn btn-ghost" href="#work">See all work<Arrow direction="down" /></a>
+      </div>
+    </div>
+    <HonestTable />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(var(--space-7), 6vw, var(--space-9));
+  }
+
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .who-name {
+    font-size: var(--text-name);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .who-role {
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-soft);
+  }
+
+  h1 {
+    max-width: 15.5ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-hero);
+    font-weight: 800;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .word {
+    display: inline-block;
+  }
+
+  /* Drawn under the word with a pseudo-element (not text-decoration) so Task 11 can scale it in. */
+  .underline {
+    position: relative;
+  }
+
+  .underline::after {
+    content: '';
+    position: absolute;
+    left: 0.02em;
+    right: 0.04em;
+    bottom: 0.02em;
+    height: 0.085em;
+    background: var(--orange);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .below {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-6);
+  }
+
+  .lede {
+    max-width: 42ch;
+    font-size: var(--text-lede);
+    color: var(--text-soft);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 64rem) {
+    .below {
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(var(--space-7), 5vw, var(--space-9));
+      align-items: start;
+      margin-top: var(--space-7);
+    }
+  }
+</style>

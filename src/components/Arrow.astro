@@ -1,0 +1,29 @@
+---
+// An arrow drawn as SVG: the site's fonts have no arrow glyphs. Always decorative;
+// any meaning it carries is in nearby text (visible or visually hidden).
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'svg'> {
+  direction?: 'right' | 'down';
+}
+
+const { direction = 'right', class: className, ...rest } = Astro.props;
+const right = direction === 'right';
+---
+
+<svg
+  class:list={['arrow', className]}
+  viewBox={right ? '0 0 16 10' : '0 0 10 16'}
+  width={right ? 16 : 10}
+  height={right ? 10 : 16}
+  aria-hidden="true"
+  focusable="false"
+  {...rest}
+>
+  <path
+    d={right ? 'M0 5h14M10 1l4 4-4 4' : 'M5 0v14M1 10l4 4 4-4'}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+  />
+</svg>

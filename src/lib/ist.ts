@@ -10,3 +10,15 @@ const istFormat = new Intl.DateTimeFormat('en-GB', {
 export function formatIST(date: Date): string {
   return istFormat.format(date);
 }
+
+const istDateFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** The India date as "18 Dec 2026". */
+export function formatISTDate(date: Date): string {
+  return istDateFormat.format(date);
+}

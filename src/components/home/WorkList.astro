@@ -1,0 +1,283 @@
+---
+// Spec §7.2 item 5. Each row: name (links to the case study), one line, tags and an
+// honest result that reuses a registry claim. quantyx's result is its live badge.
+import Claim from '../Claim.astro';
+import { formatIST, formatISTDate } from '../../lib/ist';
+import type { QuantyxLive } from '../../lib/live/quantyx';
+
+interface Props {
+  live: QuantyxLive;
+}
+
+const { live } = Astro.props;
+const ranAt = new Date(live.generated_at);
+
+const projects = [
+  {
+    name: 'FinRAG-Guard',
+    slug: 'finrag-guard',
+    desc: 'Answers questions about SEC 10-K filings with a source after every sentence, then fact-checks its own answer claim by claim.',
+    tags: ['RAG', 'LLM evaluation', 'Hybrid retrieval'],
+    result: { id: 'finrag.recall.real', label: 'of real hallucinations caught' },
+  },
+  {
+    name: 'Veridyx',
+    slug: 'veridyx',
+    desc: 'A fake-job-posting detector that measures why published scores look too good, and keeps the model that survives a leak-free test.',
+    tags: ['LightGBM', 'Leakage checks', 'Streamlit'],
+    result: { id: 'veridyx.prauc.grouped', label: 'PR-AUC on a leak-free split' },
+  },
+  {
+    name: 'PriceXplain',
+    slug: 'pricexplain',
+    desc: 'A fair-asking-price engine for Indian home listings that breaks every price down factor by factor.',
+    tags: ['XGBoost', 'SHAP', 'Streamlit'],
+    result: { id: 'pricexplain.deals.credible', label: 'deals that survive data-error checks' },
+  },
+  {
+    name: 'quantyx',
+    slug: 'quantyx',
+    desc: 'A pipeline that measures the Indian data and AI job market every morning, and refuses to publish when its own data tests fail.',
+    tags: ['dbt', 'DuckDB', 'GitHub Actions'],
+    result: undefined,
+  },
+];
+---
+
+<section id="work" class="work wrap" aria-labelledby="work-title">
+  <h2 id="work-title">Selected work</h2>
+  <ul class="work-list">
+    {
+      projects.map((p) => (
+        <li class="work-row">
+          <h3 class="name">
+            <a href={`/work/${p.slug}`}>{p.name}</a>
+          </h3>
+          <p class="desc">{p.desc}</p>
+          <ul class="tags" aria-label="Built with">
+            {p.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+          <p class="result">
+            {p.result ? (
+              <>
+                <span class="result-value">
+                  <Claim id={p.result.id} page="/" />
+                </span>
+                <span class="result-label">{p.result.label}</span>
+              </>
+            ) : (
+              <span class="live-badge data-label" data-stale={String(live.stale)}>
+                <span class:list={['dot', { pulse: !live.stale }]} aria-hidden="true" />
+                {live.stale ? (
+                  <>
+                    Last run <time datetime={live.generated_at}>{formatISTDate(ranAt)}</time>
+                  </>
+                ) : (
+                  <>
+                    Live <span aria-hidden="true">·</span> ran{' '}
+                    <time datetime={live.generated_at}>{formatIST(ranAt)}</time> IST
+                  </>
+                )}{' '}
+                <span aria-hidden="true">·</span> <Claim id="quantyx.postings" page="/" /> roles
+              </span>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="also-built">
+    <span class="also-label">Also built:</span>{' '}<a href="/work/withyou">WithYou</a>, an Android safety app for women in India that I built on my own with Kotlin,
+    Node.js and Postgres. It is in private beta.
+  </p>
+</section>
+
+<style>
+  .work {
+    padding-top: clamp(var(--space-7), 6vw, var(--space-9));
+  }
+
+  h2 {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--text-lede);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .work-list {
+    padding: 0;
+    list-style: none;
+  }
+
+  .work-row {
+    position: relative;
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .name {
+    font-size: var(--text-title);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .name a {
+    text-decoration: none;
+  }
+
+  /* The whole row opens the case study; the result's source link sits above this layer. */
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .work-row:hover .name a {
+      text-decoration: underline;
+      text-decoration-color: var(--orange);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  .desc {
+    max-width: 52ch;
+    color: var(--text-soft);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  /* The dot trails its tag, so a wrapped line never starts with one. */
+  .tags li:not(:last-child)::after {
+    content: '·' / '';
+    margin-inline: 0.5em;
+  }
+
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .result :global(a) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-value {
+    font-size: var(--text-title);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-label {
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .live-badge {
+    display: inline-flex;
+    white-space: nowrap;
+    align-items: center;
+    gap: 0 0.4em;
+    padding: 0.45em 0.8em;
+    border: 1px solid var(--navy);
+    border-radius: 999px;
+  }
+
+  .dot {
+    position: relative;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.2em;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  /* Pulses only while the numbers are fresh; a stale run keeps a still dot. */
+  .dot.pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--orange);
+    animation: ping 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes ping {
+    from {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    70%,
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  .also-built {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    color: var(--text-soft);
+  }
+
+  .also-label,
+  .also-built a {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Tablet: name and line on top, tags and result below. */
+  @media (min-width: 48rem) {
+    .work-row {
+      grid-template-columns: minmax(12rem, 1fr) 2fr;
+      align-items: baseline;
+    }
+
+    .result {
+      margin-top: 0;
+    }
+  }
+
+  /* Wide: one line per project, as in the approved mockup. Tags stack in their own
+     column and results stack number-over-label, so every row lines up the same way. */
+  @media (min-width: 72rem) {
+    .work-row {
+      grid-template-columns: 1fr 1.6fr 0.75fr 1.25fr;
+      padding-block: var(--space-6);
+    }
+
+    .tags {
+      flex-direction: column;
+    }
+
+    .tags li:not(:last-child)::after {
+      content: none;
+    }
+
+    .result {
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+</style>

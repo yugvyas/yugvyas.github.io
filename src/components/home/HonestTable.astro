@@ -1,0 +1,161 @@
+---
+// Spec §7.2 item 3: each row is a project, what changed, and its struck old value
+// next to the new one. Every value is a registry claim linked to its source file.
+import BeforeAfter from '../BeforeAfter.astro';
+import Arrow from '../Arrow.astro';
+
+const rows = [
+  {
+    project: 'FinRAG-Guard',
+    measure: 'Errors caught',
+    from: 'planted errors (synthetic benchmark)',
+    to: 'real LLM hallucinations',
+    before: 'finrag.recall.benchmark',
+    after: 'finrag.recall.real',
+  },
+  {
+    project: 'Veridyx',
+    measure: 'PR-AUC, LightGBM',
+    from: 'random split',
+    to: 'leak-free split',
+    before: 'veridyx.prauc.naive',
+    after: 'veridyx.prauc.grouped',
+  },
+  {
+    project: 'PriceXplain',
+    measure: 'Underpriced “deals”',
+    from: 'all found',
+    to: 'credible after flagging likely data errors',
+    before: 'pricexplain.deals.all',
+    after: 'pricexplain.deals.credible',
+  },
+];
+---
+
+{/*
+  Explicit roles keep the table a table for screen readers when small screens
+  restyle its rows as blocks.
+*/}
+<section class="honest-table" aria-labelledby="honest-title">
+  <h2 id="honest-title" class="visually-hidden">The numbers, before and after I checked them</h2>
+  <table role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col"><span class="visually-hidden">Project and what changed</span></th>
+        <th role="columnheader" scope="col"><span class="visually-hidden">Before and after</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((r) => (
+          <tr role="row" data-reveal>
+            <th role="rowheader" scope="row">
+              <span class="project data-label">{r.project}</span>
+              <span class="changed">
+                {r.measure}: {r.from}{' '}
+                <Arrow class="changed-arrow" />
+                <span class="visually-hidden">to</span>{' '}{r.to}
+              </span>
+            </th>
+            <td role="cell" class="nums">
+              <BeforeAfter before={r.before} after={r.after} page="/" />
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="coda" data-reveal>Smaller, but true. These are the numbers I stand behind.</p>
+</section>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 0;
+    border: 0;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--rule);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  th[role='rowheader'] {
+    padding-block: var(--space-4);
+    font-weight: inherit;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .project {
+    display: block;
+    color: var(--text);
+  }
+
+  .changed {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--text-soft);
+  }
+
+  .changed-arrow {
+    display: inline-block;
+    width: 0.8em;
+    margin-inline: 0.15em;
+    vertical-align: 0.05em;
+    color: var(--orange);
+  }
+
+  /* Large enough that the faded "before" value counts as large text (spec §6.2). */
+  .nums {
+    padding: 0 0 var(--space-4);
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Small screens: the numbers sit under the text, not squeezed beside it. */
+  tbody tr {
+    display: block;
+  }
+
+  th[role='rowheader'],
+  .nums {
+    display: block;
+  }
+
+  .coda {
+    margin-top: var(--space-4);
+    font-weight: 500;
+  }
+
+  @media (min-width: 30rem) {
+    tbody tr {
+      display: table-row;
+    }
+
+    th[role='rowheader'] {
+      display: table-cell;
+      padding-right: var(--space-5);
+    }
+
+    .nums {
+      display: table-cell;
+      padding: var(--space-4) 0;
+      text-align: right;
+      vertical-align: middle;
+    }
+  }
+</style>

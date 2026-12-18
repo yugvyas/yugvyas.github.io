@@ -1,4 +1,4 @@
-import type { Claim, PublicSource } from './types';
+import type { Claim, Format, PublicSource } from './types';
 
 /**
  * Round half away from zero as the number is written in decimal. The product is
@@ -11,17 +11,22 @@ function roundHalfAway(x: number, digits: number): number {
   return r === 0 ? 0 : r;
 }
 
-export function formatClaim(c: Claim): string {
-  switch (c.format) {
+/** Formats a raw number by one of the registry's display formats. */
+export function formatValue(value: number, format: Format): string {
+  switch (format) {
     case 'pct0':
-      return `${roundHalfAway(c.value * 100, 0)}%`;
+      return `${roundHalfAway(value * 100, 0)}%`;
     case 'dec2':
-      return roundHalfAway(c.value, 2).toFixed(2);
+      return roundHalfAway(value, 2).toFixed(2);
     case 'int':
-      return String(roundHalfAway(c.value, 0));
+      return String(roundHalfAway(value, 0));
     case 'intComma':
-      return roundHalfAway(c.value, 0).toLocaleString('en-US');
+      return roundHalfAway(value, 0).toLocaleString('en-US');
   }
+}
+
+export function formatClaim(c: Claim): string {
+  return formatValue(c.value, c.format);
 }
 
 export function sourceUrl(s: PublicSource): string {

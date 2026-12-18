@@ -62,7 +62,7 @@ test.describe('base layout', () => {
     const expected = await page.locator('header a, footer a').count();
     expect(expected).toBeGreaterThan(0);
     const seen: string[] = [];
-    for (let i = 0; i < 30 && seen.length < expected; i++) {
+    for (let i = 0; i < 100 && seen.length < expected; i++) {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;

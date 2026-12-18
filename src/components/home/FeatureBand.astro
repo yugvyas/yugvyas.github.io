@@ -1,0 +1,255 @@
+---
+// Spec §7.2 item 4: the navy band, fixed on FinRAG-Guard. The card is drawn from
+// FinRAG-Guard's exported example (copied verbatim, linked at its pinned commit);
+// bandCard() refuses the file if it is not an injected, contradicted example.
+import raw from '../../data/projects/finrag/band_example.json';
+import { bandCard } from '../../lib/band';
+
+const card = bandCard(raw);
+const SOURCE =
+  'https://github.com/yugvyas/FinRAG-Guard/blob/2b0f2ac03c7fe6d70a790b76a6c9dad3ffa657d7/docs/portfolio/band_example.json';
+const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
+---
+
+<section class="band dark" aria-labelledby="band-title">
+  <div class="wrap band-grid">
+    <div class="band-copy">
+      <h2 id="band-title">It reads AI answers like an analyst with the filing open.</h2>
+      <p class="band-lede">
+        FinRAG-Guard answers questions about SEC 10-K filings with a source after every sentence. Then it checks
+        each claim against that source: right number, right scale, right year.
+      </p>
+      <ul class="tags" aria-label="Built with">
+        {tags.map((t) => <li>{t}</li>)}
+      </ul>
+      <div class="actions">
+        <a class="btn btn-accent" href="/work/finrag-guard">Case study</a>
+        <a class="btn btn-ghost" href="https://github.com/yugvyas/FinRAG-Guard">Code</a>
+      </div>
+    </div>
+
+    <figure class="band-figure">
+      <div class="claim-card" data-reveal>
+        <p class="meta data-label">
+          <span>{card.company}</span>{' '}<span aria-hidden="true">·</span>{' '}<span>{card.filing}</span>{' '}<span
+            aria-hidden="true">·</span
+          >{' '}<span>{card.section}</span>
+        </p>
+        <p class="sentence">
+          {card.sentence.before}<mark data-reveal>{card.sentence.figure}</mark><span class="visually-hidden"
+            >{' (the changed figure)'}</span
+          >{card.sentence.after}
+        </p>
+        <div class="verdict">
+          <span class="stamp data-label" data-reveal>Contradicted</span>
+          <p class="evidence" data-reveal>
+            The filing says: “{card.evidence.before}<strong>{card.evidence.figure}</strong>{card.evidence.after}{
+              card.evidence.truncated && '…'
+            }”
+          </p>
+        </div>
+        <p class="risk data-label" data-reveal>
+          <span>Risk</span>
+          <span class="bar" aria-hidden="true"><span class="fill" style={`--risk: ${card.risk}`}></span></span>
+          <span class="risk-value">{card.riskDisplay}</span>
+        </p>
+      </div>
+      <figcaption>
+        Injected test: I changed one figure in a real 10-K sentence. The checker caught it.{' '}
+        <a href={SOURCE}>See the data file</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* Full-bleed night band; .dark re-points the colour roles (focus ring turns orange). */
+  .band {
+    margin-top: var(--space-9);
+    padding-block: clamp(var(--space-7), 7vw, var(--space-9));
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .band-grid {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  h2 {
+    max-width: 17ch;
+    font-family: var(--font-display);
+    font-size: var(--text-band);
+    font-stretch: 112%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .band-lede {
+    max-width: 40ch;
+    margin-top: var(--space-5);
+    color: var(--text-soft);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  /* The dot trails its tag, so a wrapped line never starts with one. */
+  .tags li:not(:last-child)::after {
+    content: '·' / '';
+    margin-inline: 0.5em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  /* Night text on orange (5.55:1): orange is the fill here, not the text. */
+  .btn-accent {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--night);
+  }
+
+  .btn-ghost {
+    border-color: var(--rule);
+  }
+
+  /* The card is a piece of paper on the band: colour roles go back to paper's. */
+  .claim-card {
+    --surface: var(--paper);
+    --text: var(--navy);
+    --text-soft: var(--ink-soft);
+    --rule: var(--hairline);
+    --focus: var(--navy);
+    padding: clamp(var(--space-5), 3vw, var(--space-6));
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.35);
+  }
+
+  .meta {
+    color: var(--text-soft);
+  }
+
+  /* Company, filing and section each stay on one line; the label wraps between them. */
+  .meta > span:not([aria-hidden]) {
+    white-space: nowrap;
+  }
+
+  .sentence {
+    margin-top: var(--space-4);
+    font-size: var(--text-lede);
+    line-height: 1.5;
+  }
+
+  mark {
+    position: relative;
+    background: none;
+    color: inherit;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  /* Drawn, so Task 11 can scale it in. */
+  mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.12em;
+    height: 3px;
+    background: var(--orange);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Orange text only on night (5.55:1). */
+  .stamp {
+    flex: none;
+    padding: 0.5em 0.75em;
+    border-radius: 4px;
+    background: var(--night);
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .evidence {
+    flex: 1 1 16rem;
+    font-size: var(--text-small);
+    line-height: 1.45;
+  }
+
+  .evidence strong {
+    font-weight: 650;
+  }
+
+  .risk {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--hairline);
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--navy);
+    transform: scaleX(var(--risk));
+    transform-origin: left center;
+  }
+
+  figcaption {
+    margin-top: var(--space-4);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+
+  figcaption a {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .band-grid {
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(var(--space-7), 5vw, var(--space-9));
+      align-items: center;
+    }
+  }
+</style>
