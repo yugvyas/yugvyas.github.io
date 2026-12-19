@@ -2,6 +2,7 @@ import type { Claim } from './types';
 import { finragClaims } from '../../data/claims/finrag-guard.ts';
 import { veridyxClaims } from '../../data/claims/veridyx.ts';
 import { pricexplainClaims } from '../../data/claims/pricexplain.ts';
+import { quantyxStaticClaims } from '../../data/claims/quantyx.ts';
 
 export { formatClaim, sourceUrl } from './format.ts';
 
@@ -39,7 +40,7 @@ export function validateClaims(claims: Claim[]): void {
   }
 }
 
-const staticClaims: Claim[] = [...finragClaims, ...veridyxClaims, ...pricexplainClaims];
+const staticClaims: Claim[] = [...finragClaims, ...veridyxClaims, ...pricexplainClaims, ...quantyxStaticClaims];
 validateClaims(staticClaims);
 
 const staticMap = new Map(staticClaims.map((c) => [c.id, c]));

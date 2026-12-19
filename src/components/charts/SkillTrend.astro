@@ -1,0 +1,152 @@
+---
+// Spec §7.4, quantyx: weekly share of open postings naming each of the top five skills. A
+// server-drawn SVG from quantyx's committed site/stats.json, copied to
+// src/data/projects/quantyx/skill_trend.json and linked at its pinned commit. Fully drawn in the
+// HTML; skill-trend.ts may draw the lines in once, the first time the chart scrolls into view.
+import file from '../../data/projects/quantyx/skill_trend.json';
+import { trendView, W, H, type TrendFile } from '../../lib/quantyx/trend';
+import { formatISTDate } from '../../lib/ist';
+import Provenance from '../case/Provenance.astro';
+
+const data = file as TrendFile;
+const v = trendView(data);
+const src = data.source;
+---
+
+<figure class="skill-trend" data-skill-trend>
+  <h3 id="trend-title">Which skills employers ask for, week by week</h3>
+  <div class="frame" role="img" aria-labelledby="trend-title trend-summary">
+    <div class="ticks" aria-hidden="true">
+      {v.ticks.map((t) => <span style={`top: ${v.pctY(t.y)}%`}>{t.text}</span>)}
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {v.ticks.map((t) => <line class="grid" x1="0" x2={W} y1={t.y} y2={t.y} />)}
+      {
+        v.series.map((s, i) => (
+          <path class="series-line" data-rank={i} d={s.path} pathLength="1" />
+        ))
+      }
+    </svg>
+    <div class="labels" aria-hidden="true">
+      {v.series.map((s) => <span class="series-label" style={`top: ${v.pctY(s.labelY)}%`}>{s.label}</span>)}
+    </div>
+    <div class="weeks" aria-hidden="true">
+      <span>{v.firstWeek}</span>
+      <span>{v.lastWeek}</span>
+    </div>
+  </div>
+  <p id="trend-summary" class="summary">{v.summary}</p>
+  <figcaption>
+    Each line is one skill’s share of open postings that name it, summed over each week’s days. Weeks start on
+    Monday; the last week is partial. Skills are matched by the regex dictionary, so a skill named in other words is
+    missed.
+  </figcaption>
+  <Provenance command={src.command} date={formatISTDate(new Date(src.generated_at))} repo={src.repo} commit={src.commit} path={src.path} />
+</figure>
+
+<script src="../../scripts/skill-trend.ts"></script>
+
+<style>
+  .skill-trend {
+    margin-top: var(--space-6);
+  }
+
+  h3 {
+    font-size: var(--text-body);
+    font-weight: 650;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(7.5rem, 10rem);
+    grid-template-rows: 16rem auto;
+    column-gap: var(--space-2);
+    max-width: 46rem;
+    margin-top: var(--space-4);
+  }
+
+  .ticks,
+  .labels {
+    position: relative;
+  }
+
+  .ticks span,
+  .labels span {
+    position: absolute;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ticks span {
+    right: 0;
+    color: var(--text-soft);
+  }
+
+  .labels span {
+    left: 0;
+    color: var(--text);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--rule);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .weeks {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--text-soft);
+  }
+
+  .series-line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Every line is labelled at its end, so shade only helps tell crossing lines apart. */
+  .series-line[data-rank='1'] { opacity: 0.8; }
+  .series-line[data-rank='2'] { opacity: 0.65; }
+  .series-line[data-rank='3'] { opacity: 0.5; }
+  .series-line[data-rank='4'] { opacity: 0.4; }
+
+  :global(html[data-trend-armed]) .skill-trend:not(.drawn) .series-line {
+    stroke-dashoffset: 1;
+  }
+
+  .skill-trend.drawn .series-line {
+    transition: stroke-dashoffset 900ms var(--ease-out);
+  }
+
+  .summary,
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+    max-width: var(--measure);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-trend .series-line {
+      stroke-dashoffset: 0 !important;
+      transition: none !important;
+    }
+  }
+</style>

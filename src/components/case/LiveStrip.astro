@@ -1,0 +1,86 @@
+---
+// Spec §7.4, quantyx: the live proof strip. Values come from this build's fetch of quantyx's
+// site/stats.json (or last-good, marked stale) through the registered live claims.
+import Claim from '../Claim.astro';
+import { registerQuantyxClaims } from '../../lib/live/quantyx';
+import { fetchRunSuccess } from '../../lib/live/quantyx-runs';
+import { stripView } from '../../lib/quantyx/strip';
+
+const live = await registerQuantyxClaims();
+const s = stripView(live, await fetchRunSuccess());
+const page = '/work/quantyx';
+---
+
+<section class="live-strip" data-live-strip data-stale={String(live.stale)} aria-label="quantyx's latest run">
+  <dl>
+    <div><dt>Last run</dt><dd><time datetime={s.datetime}>{s.date}</time></dd></div>
+    <div><dt>Roles</dt><dd><Claim id="quantyx.postings" page={page} /> <span class="unit">roles</span></dd></div>
+    <div><dt>Companies</dt><dd><Claim id="quantyx.companies" page={page} /> <span class="unit">companies</span></dd></div>
+    <div><dt>History</dt><dd><Claim id="quantyx.days" page={page} /> <span class="unit">days</span></dd></div>
+    {
+      s.rate && (
+        <div>
+          <dt>Daily runs</dt>
+          <dd>
+            {s.rate.text} <span class="unit">succeeded, {s.rate.window}</span>
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+  <p class="source">
+    From commit <a class="commit" href={s.commitHref} rel="noopener"><code>{s.short}</code></a> of quantyx.
+    {s.note && <span class="stale-note">{s.note}</span>}
+  </p>
+</section>
+
+<style>
+  .live-strip {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: var(--space-4) 0;
+  }
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-lede);
+    font-weight: 650;
+  }
+
+  .unit {
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--text-soft);
+  }
+
+  .source {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .stale-note {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+</style>

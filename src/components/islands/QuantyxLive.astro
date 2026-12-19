@@ -1,0 +1,11 @@
+---
+// Spec §7.4, quantyx's interactive: the live proof strip, then the skills chart.
+import LiveStrip from '../case/LiveStrip.astro';
+import SkillTrend from '../charts/SkillTrend.astro';
+---
+
+<section class="quantyx-live" aria-labelledby="quantyx-live-title">
+  <h2 id="quantyx-live-title" class="visually-hidden">Latest run and skills over time</h2>
+  <LiveStrip />
+  <SkillTrend />
+</section>

@@ -8,6 +8,7 @@ built: A pipeline that collects postings every morning, models them with dbt and
 tags: [dbt, DuckDB, GitHub Actions]
 links:
   code: https://github.com/yugvyas/quantyx
+  demo: https://yugvyas.github.io/quantyx/
 dates: Aug 2026 – present
 role: Solo project
 resultClaims: [quantyx.postings, quantyx.companies, quantyx.days]
@@ -16,32 +17,61 @@ stack: [Python, dbt, DuckDB, GitHub Actions, Evidence]
 
 ## Question
 
-Write-up coming soon.
+There is no public, checkable answer to what the Indian data and AI job market asks for: which skills, at what level, for what pay. There are listicles and job boards, but nothing measured that a reader can verify. I wanted to measure it in public, every day, so anyone can check any number without trusting me.
 
 ## Data
 
-Write-up coming soon.
+- **Official APIs only.** The first plan was to scrape a job site, but its `robots.txt` disallowed exactly the pages I needed, so I dropped it. quantyx reads four official job APIs instead: Adzuna for the broad Indian market, and the public job-board APIs of Greenhouse, Lever and Ashby for a curated list of company boards. Nothing is scraped.
+- **The repository is the dataset.** Every posting the pipeline has seen is committed to git as gzipped JSONL, so every number on this page can be recomputed from a clone. The strip above links the commit its numbers come from.
+- **Two datasets, not daily snapshots.** The full record of a posting is written once, the day it is first seen. Each day after that, only a small log of which postings are still open is added. From the two, dbt rebuilds when each posting was first and last seen and how long it stayed open, without storing every description again each day.
+- **Duplicates are removed within a source only.** The same role posted on two sources counts twice.
 
 ## Method
 
-Write-up coming soon.
+**Every morning, unattended.** A scheduled GitHub Actions workflow pulls the postings, keeps the data and AI roles, classifies seniority from the title, commits the raw data, and builds the models with dbt on DuckDB. Then it republishes the dashboard, but only if the tests pass.
+
+**Skills come from a regex dictionary of <Claim id="quantyx.skills" page="/work/quantyx" /> skills.** Each skill is a hand-written, word-anchored pattern matched against a posting's title and description. That was a deliberate choice: every skill count traces to a pattern anyone can read, the result is the same every run, and it costs nothing. The trade-off is that a skill named in words the patterns don't cover is missed.
+
+**The deploy gate.** `dbt build` runs <Claim id="quantyx.dbt_tests" page="/work/quantyx" /> data tests. Four of them are data-quality / drift tripwires for the failure that matters most here, a source breaking quietly:
+
+- today's volume far below its trailing average;
+- a source seen in the last week that is missing today, even if the total looks fine;
+- a required field (URL, title or company) that stops being filled, as when an upstream key is renamed;
+- pay that cannot be true, such as a minimum above the maximum.
+
+They are fixed threshold rules, not tests of how distributions shift. If any fails, the workflow stops before the deploy step: nothing is pushed, the previous dashboard stays up, and an issue gets a comment. A stale page, not a wrong one, is what failure looks like.
 
 ## Results
 
-Write-up coming soon.
+As of the run in the strip above, quantyx has tracked <Claim id="quantyx.postings" page="/work/quantyx" /> unique postings from <Claim id="quantyx.companies" page="/work/quantyx" /> companies over <Claim id="quantyx.days" page="/work/quantyx" /> days. These numbers come from the latest run this site could fetch when it was built, with the date and the commit they come from. The chart shows the share of open postings naming each of the five most-asked-for skills, week by week. It is copied from quantyx's own export and linked at its commit.
+
+quantyx's postings also feed another project: [Veridyx](/work/veridyx), my fake-job-posting detector, scores them.
 
 ## What I checked
 
-Write-up coming soon.
+- **The gate fires.** A test that has never been seen failing is not evidence of anything. A script in CI cuts the latest sample day down to a handful of rows and checks that the volume tripwire fails, then drops the smallest source and checks that the missing-source tripwire fails, then checks that both pass on clean data.
+- **The patterns run on the real engine.** DuckDB's regex engine has no lookahead, so a pattern like "java but not javascript" doesn't even compile, and an unanchored "sql" matched MySQL and GraphQL. Every pattern is word-anchored and was checked against DuckDB before any model was built on it.
+- **A title regex that called internal audit roles internships.** An alternation guarded only its first and last options, so "Internal" matched "intern". I caught it by printing the classifier's output for real titles, and fixed it with a group.
+- **Workflows are tested too.** <Claim id="quantyx.pytest" page="/work/quantyx" /> pytest tests run against recorded API responses with no network, including tests that parse every workflow file, after an invalid one once "succeeded" with no jobs at all.
 
 ## Limitations
 
-Write-up coming soon.
+- Seniority is inferred from the job title only.
+- How long a posting stayed open is a lower bound: the pipeline only knows the days it looked.
+- Pay is sparse and self-selected: few postings advertise it.
+- Duplicates are removed within a source, not across sources.
+- Coverage depends on which company boards are in the registry, and many large Indian employers use portals these APIs don't reach.
+- The regex dictionary misses skills named in words its patterns don't cover.
 
 ## What I'd do next
 
-Write-up coming soon.
+- Match the same role across sources, on normalised company, title and location.
+- Add sources for the large Indian employers the current APIs don't reach.
+- Infer seniority from the description as well as the title.
+- Add tripwires that catch a change in the mix of skills or seniority, not just in volume.
 
 ## How I built it
 
-Write-up coming soon.
+I built it with Claude Code as an AI coding assistant. I made the design decisions, and reviewed and tested the code. I can explain every decision on this page.
+
+It is Python for the pipeline (httpx and pydantic), SQL in dbt on DuckDB for the models, GitHub Actions for the schedule and the gated deploy, and Evidence for the dashboard, which queries the data in the browser. It runs on free-tier infrastructure.
