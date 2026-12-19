@@ -10,7 +10,7 @@ const inspector = (page: Page) => page.locator('[data-inspector]');
 const chips = (page: Page) => inspector(page).locator('[data-set]:not([hidden]) .chip');
 const panel = (page: Page) => inspector(page).locator('.panel');
 const injectedToggle = (page: Page) => inspector(page).getByRole('button', { name: /Injected test/ });
-const modelToggle = (page: Page) => inspector(page).getByRole('button', { name: 'Model’s answer' });
+const modelToggle = (page: Page) => inspector(page).getByRole('button', { name: 'Offline answer' });
 
 async function openContradicted(page: Page) {
   await injectedToggle(page).click();
@@ -118,6 +118,45 @@ test.describe('claim inspector', () => {
     await expect(panel(page).locator('.figures')).toHaveCount(0);
   });
 
+  test('says plainly that the answer is quoted by the offline mode, and what the injected test shows', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    await expect(inspector(page).getByRole('heading', { level: 2 })).toHaveText('See the checker work');
+    const intro = inspector(page).locator('.intro');
+    await expect(intro).toContainText('offline mode, which quotes the filings directly');
+    await expect(intro).toContainText('every sentence matches its evidence');
+    await expect(intro).toContainText('injected test');
+    await expect(inspector(page)).not.toContainText(/model’s answer|model's answer|real answer/i);
+    // The write-up's Method section names the inspector, not "above".
+    await expect(page.locator('#write-up')).toContainText('See the checker work');
+  });
+
+  test('the live region is cleared before each announcement, so a repeat is read again', async ({ page }) => {
+    await page.goto(URL);
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-inspector] [data-status]')!;
+      const seen: string[] = [];
+      (window as unknown as { __said: string[] }).__said = seen;
+      new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    const chip = chips(page).first();
+    await chip.click(); // open
+    await chip.click(); // close
+    await chip.click(); // the same claim again
+    await expect(chip).toHaveAttribute('aria-expanded', 'true');
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __said: string[] }).__said.filter(Boolean).length))
+      .toBe(3);
+    const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+    const spoken = said.filter(Boolean);
+    expect(spoken[0]).toBe(spoken[2]);
+    expect(spoken[0]).toMatch(/^Offline answer, claim 1: Supported, risk 0\.08\.$/);
+    // Every announcement follows an empty region (it starts empty).
+    expect(said.length).toBe(5);
+    said.forEach((t, i) => t && i > 0 && expect(said[i - 1], said.join(' | ')).toBe(''));
+  });
+
   test('shows where the data came from, linked at the pinned commit', async ({ page }) => {
     await page.goto(URL);
     const prov = inspector(page).locator('.provenance');
@@ -203,7 +242,7 @@ test.describe('claim inspector without JavaScript', () => {
     const summaries = (await items.locator('summary').allTextContents()).map(squash);
     expect(summaries.filter((s) => s.includes('Supported'))).toHaveLength(5);
     expect(summaries.filter((s) => s.includes('Contradicted'))).toHaveLength(1);
-    await expect(fallback).toContainText('Model’s answer');
+    await expect(fallback).toContainText('Offline answer');
     await expect(fallback).toContainText('Injected test: one figure changed on purpose');
     // Expanding a claim shows its risk and evidence.
     const contradicted = items.filter({ hasText: 'Contradicted' });

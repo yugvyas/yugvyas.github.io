@@ -8,7 +8,7 @@
 // risk bar fills by scaleX through --risk. With reduced motion both are instant.
 import { EASE_OUT } from './motion';
 
-type Kind = 'model' | 'injected';
+type Kind = 'offline' | 'injected';
 
 let visit: AbortController | undefined;
 
@@ -31,8 +31,18 @@ function bind(root: HTMLElement, signal: AbortSignal): void {
   const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-show]')];
   const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-set] .chip')];
 
-  let kind: Kind = 'model';
+  let kind: Kind = 'offline';
   let selected: string | null = null;
+
+  // A live region only speaks when its text changes, so clear it first: choosing the same claim
+  // again is announced again.
+  let pending = 0;
+  const announce = (text: string): void => {
+    status.textContent = '';
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => (status.textContent = text));
+  };
+  signal.addEventListener('abort', () => cancelAnimationFrame(pending), { once: true });
 
   const labelOf = (k: Kind) => toggles.find((t) => t.dataset.show === k)?.textContent?.trim() ?? k;
 
@@ -53,7 +63,7 @@ function bind(root: HTMLElement, signal: AbortSignal): void {
 
     const verdict = detail.querySelector('.verdict-tag')?.textContent?.trim() ?? '';
     const risk = detail.querySelector('.risk-value')?.textContent?.trim() ?? '';
-    status!.textContent = `${labelOf(kind)}, claim ${selected}: ${verdict}, risk ${risk}.`;
+    announce(`${labelOf(kind)}, claim ${selected}: ${verdict}, risk ${risk}.`);
 
     // On a phone the panel sits under the list: bring it up if it is wholly out of view.
     if (panel!.getBoundingClientRect().top > innerHeight) {
@@ -90,14 +100,14 @@ function bind(root: HTMLElement, signal: AbortSignal): void {
         for (const s of sets) s.hidden = s.dataset.set !== kind;
         // Focus stays on the switch; the same claim, if one is open, now shows this answer's check.
         if (selected) show(true);
-        else status.textContent = `Showing ${labelOf(kind)}.`;
+        else announce(`Showing ${labelOf(kind)}.`);
         return;
       }
       const chip = target.closest<HTMLButtonElement>('.chip');
       if (chip) {
         selected = chip.getAttribute('aria-expanded') === 'true' ? null : (chip.dataset.id ?? null);
         show(true);
-        if (!selected) status.textContent = 'Evidence closed.';
+        if (!selected) announce('Evidence closed.');
       }
     },
     { signal },

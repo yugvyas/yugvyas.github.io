@@ -30,7 +30,7 @@ AI answers about company filings sound just as sure when a figure is wrong as wh
 
 **Retrieval.** A <Plain>BM25</Plain> index I wrote myself, plus dense vectors, merged with reciprocal rank fusion. A router turns a company name into a filter and a fiscal year into a small boost. An optional cross-encoder re-ranks the top passages.
 
-**Answering.** The answer must cite a source after every sentence. Anthropic, OpenAI-compatible, Ollama and an offline backend share one interface. The answer above comes from the offline one, which only quotes the filing.
+**Answering.** The answer must cite a source after every sentence. Anthropic, OpenAI-compatible, Ollama and an offline backend share one interface. The answer in “See the checker work”, at the top of this page, comes from the offline one. It only quotes the filing, so its claims match their evidence word for word; the injected test is the part that tests the checker.
 
 **Checking.** The checker splits the answer into claims, keeps each claim's citations, and finds the best evidence sentences. Then it combines signals:
 

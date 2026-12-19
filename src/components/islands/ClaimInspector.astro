@@ -20,10 +20,11 @@ const sourceLine = (c: InspectorClaim) => [c.source.ticker, c.source.year, c.sou
 
 <section class="inspector" data-inspector aria-labelledby="inspector-title">
   <div class="head">
-    <h2 id="inspector-title">Check a real answer</h2>
+    <h2 id="inspector-title">See the checker work</h2>
     <p class="intro">
-      FinRAG-Guard answered this question from the filings, then checked each claim against the passage it cites.
-      Choose a claim to see the evidence. The injected test changes one figure on purpose, to show a caught error.
+      This answer comes from FinRAG-Guard’s offline mode, which quotes the filings directly, so every sentence matches
+      its evidence. The injected test changes one figure on purpose; it is what shows the checker catching a wrong
+      figure. Choose a claim to see its verdict and evidence.
     </p>
   </div>
 

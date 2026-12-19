@@ -68,7 +68,7 @@ export interface InspectorClaim {
 }
 
 export interface InspectorSet {
-  kind: 'model' | 'injected';
+  kind: 'offline' | 'injected';
   label: string;
   claims: InspectorClaim[];
 }
@@ -79,7 +79,8 @@ export interface InspectorView {
 }
 
 export const SET_LABELS = {
-  model: 'Model’s answer',
+  // The answer is from the offline backend, which quotes the filing: not an LLM's answer.
+  offline: 'Offline answer',
   injected: 'Injected test: one figure changed on purpose',
 } as const;
 
@@ -129,7 +130,7 @@ function toSet(kind: InspectorSet['kind'], answer: string, raw: RawClaim[]): Ins
 }
 
 export function inspectorView(raw: CheckedAnswer): InspectorView {
-  const model = toSet('model', raw.answer, raw.claims);
+  const offline = toSet('offline', raw.answer, raw.claims);
   const injected = toSet('injected', raw.injected.answer, raw.injected.claims);
 
   const inj = raw.injected;
@@ -142,5 +143,5 @@ export function inspectorView(raw: CheckedAnswer): InspectorView {
   changed.passageParts = splitAtFigure(changed.passage, inj.filing_value);
   changed.changed = { wrong: changed.textParts.figure, filing: changed.passageParts.figure };
 
-  return { question: raw.question, sets: [model, injected] };
+  return { question: raw.question, sets: [offline, injected] };
 }

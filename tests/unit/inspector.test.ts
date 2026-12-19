@@ -13,7 +13,7 @@ describe('inspectorView', () => {
 
   it('keeps the question and both answers, in order', () => {
     expect(view.question).toBe(raw.question);
-    expect(view.sets.map((s) => s.kind)).toEqual(['model', 'injected']);
+    expect(view.sets.map((s) => s.kind)).toEqual(['offline', 'injected']);
     expect(view.sets[0].claims.map((c) => c.id)).toEqual([1, 2, 3]);
     expect(view.sets[1].claims.map((c) => c.id)).toEqual([1, 2, 3]);
   });
