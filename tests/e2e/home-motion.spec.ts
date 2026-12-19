@@ -105,6 +105,9 @@ test.describe('home motion, first visit', () => {
       );
     expect(early).toEqual([true, true, true]);
     expect(await runningMotion(page)).toBeGreaterThan(0);
+    // While they count, screen readers get the final value, not "was 91%, now 87%".
+    const names = page.locator('.honest-table .new .claim');
+    expect(await names.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))).toEqual(FINAL);
 
     const news = page.locator('.honest-table .new');
     for (const [i, text] of FINAL.entries()) {
@@ -138,6 +141,7 @@ test.describe('home motion, first visit', () => {
       motion: document.documentElement.getAttribute('data-motion'),
     }));
     expect(hero).toEqual({ words: true, coda: '1', motion: null });
+    expect(await names.evaluateAll((els) => els.filter((el) => el.hasAttribute('aria-label')).length)).toBe(0);
   });
 
   test('the band waits until it is 45% visible, then stamps and counts the risk within 2 s', async ({ page }) => {
@@ -151,10 +155,78 @@ test.describe('home motion, first visit', () => {
 
     await page.locator('.band .claim-card').scrollIntoViewIfNeeded();
     const t0 = Date.now();
+    // The stamp lands at ~1.2 s and "0.82" shows from ~1.7 s; the sequence ends at 1.85 s.
     await expect(stamp).toHaveCSS('opacity', '1', { timeout: 2000 });
     await expect(risk).toHaveText('0.82', { timeout: Math.max(1, 2000 - (Date.now() - t0)) });
-    await expect(page.locator('.band .fill')).toHaveCSS('transform', 'matrix(0.818, 0, 0, 1, 0, 0)');
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion-band');
+    await expect.poll(() => runningMotion(page), { timeout: 3000 }).toBe(0);
+    await expectFinalNow(page);
+    // The stand-in name used during the count is gone.
+    await expect(page.locator('.band .risk .visually-hidden')).toHaveCount(0);
+    await expect(risk).not.toHaveAttribute('aria-hidden');
+  });
+
+  // A short viewport: a phone on its side, a small window, or 1280x720 zoomed to 400%
+  // (WCAG reflow), where 45% of the card never fits on screen at once.
+  for (const [width, height] of [
+    [320, 180],
+    [640, 360],
+    [1280, 300],
+  ]) {
+    test(`at ${width}x${height}, scrolling through the band still plays it`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-motion-band', '');
+      const card = page.locator('.band .claim-card');
+      const box = (await card.boundingBox())!;
+      // Scroll down through the card a step at a time, as a reader would.
+      for (let y = box.y - height; y < box.y + box.height; y += height / 3) {
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await page.waitForTimeout(150);
+      }
+      await expect(page.locator('.band .stamp')).toHaveCSS('opacity', '1', { timeout: 4000 });
+      await expect(page.locator('.band .risk-value')).toHaveText('0.82');
+      await expect.poll(() => runningMotion(page), { timeout: 3000 }).toBe(0);
+      await expectFinalNow(page);
+    });
+  }
+
+  test('jumping past the band (See all work) plays it, so it is final when the reader scrolls back', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-motion-band', '');
+    await page.getByRole('link', { name: 'See all work' }).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-motion-band', /.*/, { timeout: 2000 });
+    await expect.poll(() => runningMotion(page), { timeout: 4000 }).toBe(0);
+    await expectFinalNow(page);
+  });
+
+  test('if the band motion fails, the band is shown in its final state', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    // Make every animation inside the band throw.
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        if (this.closest('.band')) throw new Error('band animation failed');
+        return animate.apply(this, args);
+      };
+    });
+    await page.goto('/');
+    await page.locator('.band .claim-card').scrollIntoViewIfNeeded();
+    await expect(page.locator('html')).not.toHaveAttribute('data-motion-band', /.*/, { timeout: 2000 });
+    await expect.poll(() => runningMotion(page), { timeout: 4000 }).toBe(0);
+    await expectFinalNow(page);
+    expect(errors).toEqual(['band animation failed']);
+  });
+
+  test('opened in a background tab, the page skips straight to its final state', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'visibilityState', { get: () => 'hidden' });
+    });
+    await page.goto('/');
+    await expectFinalNow(page);
+    expect(await runningMotion(page)).toBe(0);
   });
 
   test('on a screen tall enough to show the band at load, it plays after the hero has started', async ({ page }) => {
@@ -171,7 +243,10 @@ test.describe('home motion, first visit', () => {
 
   test('if the motion script never runs, the page still shows everything within 3 s', async ({ page }) => {
     await recordMotion(page);
-    // Serve the home page without its motion module (it is inlined, so cut it out of the HTML).
+    // Serve the home page without its motion module: block it if it is a file, or cut it out
+    // of the HTML if the build inlined it.
+    let blocked = false;
+    await page.route('**/_astro/index.astro_*.js', (route) => ((blocked = true), route.abort()));
     await page.route('/', async (route) => {
       const response = await route.fetch();
       let html = await response.text();
@@ -180,6 +255,7 @@ test.describe('home motion, first visit', () => {
         const end = html.indexOf('</script>', at) + '</script>'.length;
         if (html.slice(at, end).includes('home-played')) {
           html = html.slice(0, at) + html.slice(end);
+          blocked = true;
           break;
         }
       }
@@ -187,6 +263,7 @@ test.describe('home motion, first visit', () => {
       await route.fulfill({ response, body: html });
     });
     await page.goto('/');
+    expect(blocked).toBe(true);
     expect(await page.evaluate(() => window.__motion.attrSeen)).toBe(true);
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/, { timeout: 3500 });
     await expectFinalNow(page);

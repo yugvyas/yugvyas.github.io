@@ -31,7 +31,9 @@ export function restore(el: Node): void {
 
 /**
  * Counts `el` from `from` to `to` over `ms` (ease-out-quart), each frame formatted by `fmt`.
- * Ends on the element's original text, never on a computed one.
+ * Ends on the element's original text, never on a computed one. Progress is measured in time
+ * from `startedAt` (performance.now() clock), not in frames: a background tab gets no frames,
+ * so when the page is shown again a count that is already over snaps to its final text.
  */
 export function countDown(
   el: HTMLElement,
@@ -39,40 +41,81 @@ export function countDown(
   to: number,
   ms: number,
   fmt: (n: number) => string,
+  startedAt = performance.now(),
 ): AnimationLike {
   preset(el, fmt(from));
   let raf = 0;
-  let t0: number | undefined;
   let done!: () => void;
   const finished = new Promise<void>((r) => (done = r));
+  const over = () => performance.now() - startedAt >= ms;
+  const onShow = () => {
+    if (document.visibilityState === 'visible' && over()) stop();
+  };
   const stop = () => {
     cancelAnimationFrame(raf);
+    document.removeEventListener('visibilitychange', onShow);
     restore(el);
     done();
   };
   const frame = (now: number) => {
-    t0 ??= now;
-    const t = Math.min(1, (now - t0) / ms);
+    const t = Math.min(1, Math.max(0, (now - startedAt) / ms));
     if (t === 1) return stop();
     el.textContent = fmt(from + (to - from) * easeOutQuart(t));
     raf = requestAnimationFrame(frame);
   };
+  document.addEventListener('visibilitychange', onShow);
   raf = requestAnimationFrame(frame);
   return { finished, cancel: stop };
 }
 
-/** Calls `cb` once, the first time `threshold` of `el` is in view. Aborting `signal` stops watching. */
-export function onceVisible(el: Element, threshold: number, cb: () => void, signal?: AbortSignal): void {
+/**
+ * Calls `cb` once, the first time `threshold` of `el` is in view. The threshold is capped so
+ * it can be reached even when `el` is taller than the viewport allows (a short window, a phone
+ * on its side, a zoomed page); and `cb` also runs once any part of `el` has been in view for
+ * `dwellMs`, or once `el` has been scrolled past. So whatever `cb` reveals is always shown.
+ * Aborting `signal` stops watching.
+ */
+export function onceVisible(
+  el: Element,
+  threshold: number,
+  cb: () => void,
+  signal?: AbortSignal,
+  dwellMs = 1500,
+): void {
+  const height = el.getBoundingClientRect().height;
+  const target = Math.min(threshold, height > 0 ? (0.9 * innerHeight) / height : threshold);
+  let dwell = 0;
+  const end = () => {
+    clearTimeout(dwell);
+    io.disconnect();
+    past.disconnect();
+  };
+  const fire = () => {
+    end();
+    cb();
+  };
   const io = new IntersectionObserver(
-    (entries) => {
+    ([e]) => {
       // A small allowance: the ratio reported at the crossing can round just under the threshold.
-      if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= threshold - 0.01)) {
-        io.disconnect();
-        cb();
+      if (e.isIntersecting && e.intersectionRatio >= target - 0.01) return fire();
+      if (e.isIntersecting) {
+        dwell ||= window.setTimeout(fire, dwellMs);
+      } else {
+        clearTimeout(dwell);
+        dwell = 0;
       }
     },
-    { threshold },
+    { threshold: [0, target] },
+  );
+  // A root stretched far upwards: el "intersects" it once it is in view or anywhere above, so
+  // this also sees a jump straight past it (a #work link, a restored scroll position).
+  const past = new IntersectionObserver(
+    ([e]) => {
+      if (e.isIntersecting && e.boundingClientRect.bottom <= 0) fire();
+    },
+    { rootMargin: '100000px 0px 0px 0px' },
   );
   io.observe(el);
-  signal?.addEventListener('abort', () => io.disconnect(), { once: true });
+  past.observe(el);
+  signal?.addEventListener('abort', end, { once: true });
 }

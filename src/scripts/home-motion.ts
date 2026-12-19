@@ -56,13 +56,40 @@ function sequence(signal: AbortSignal) {
       const target = el.querySelector<HTMLElement>('.claim') ?? el;
       const { countFrom, countTo, countFormat } = el.dataset;
       const fmt = (n: number) => formatValue(n, countFormat as Format);
+      const release = keepName(target);
       // Set the start value now, while the element is still hidden, so it never flashes its final text.
       preset(target, fmt(Number(countFrom)));
-      stoppers.push({ cancel: () => restore(target) });
+      stoppers.push({ cancel: () => (restore(target), release()) });
+      // Due on the clock, not when the timer fires: a background tab runs timers late.
+      const due = performance.now() + delay;
       timers.push(
-        window.setTimeout(() => stoppers.push(countDown(target, Number(countFrom), Number(countTo), ms, fmt)), delay),
+        window.setTimeout(() => {
+          const count = countDown(target, Number(countFrom), Number(countTo), ms, fmt, due);
+          stoppers.push(count);
+          void count.finished.then(release);
+        }, delay),
       );
     },
+  };
+}
+
+/**
+ * While a number counts, screen readers get its final value, not "was 91%, now 87%".
+ * A link (the claim's source) is named by aria-label; anything else is hidden and a
+ * visually hidden copy of the final text stands in. Returns the undo.
+ */
+function keepName(el: HTMLElement): () => void {
+  const text = el.textContent ?? '';
+  if (el instanceof HTMLAnchorElement) {
+    el.setAttribute('aria-label', text);
+    return () => el.removeAttribute('aria-label');
+  }
+  const stand = Object.assign(document.createElement('span'), { className: 'visually-hidden', textContent: text });
+  el.setAttribute('aria-hidden', 'true');
+  el.after(stand);
+  return () => {
+    el.removeAttribute('aria-hidden');
+    stand.remove();
   };
 }
 
@@ -111,39 +138,49 @@ function playBand(s: Sequence, card: Element) {
   const fill = $('.fill', card);
   if (fill) {
     const risk = fill.style.getPropertyValue('--risk');
-    s.play(fill, [{ transform: 'scaleX(0)' }, { transform: `scaleX(${risk})` }], 700, 1250);
+    s.play(fill, [{ transform: 'scaleX(0)' }, { transform: `scaleX(${risk})` }], 600, 1250);
   }
   const value = $('.risk-value', card);
   s.play(value, OPACITY, 200, 1250, 'ease');
-  s.count(value, 1250, 700);
+  s.count(value, 1250, 600);
 }
 
 let visit: AbortController | undefined;
 
 function start() {
   if (root.dataset.motion !== 'home') return;
-  if (typeof root.animate !== 'function') return stop(); // no WAAPI: show the final page now
-  markPlayed(HERO_FLAG);
-  visit = new AbortController();
-  const s = sequence(visit.signal);
-  playHero(s);
+  // No WAAPI, or opened in a background tab (no one is watching): show the final page now.
+  if (typeof root.animate !== 'function' || document.visibilityState === 'hidden') return stop();
+  try {
+    markPlayed(HERO_FLAG);
+    visit = new AbortController();
+    const s = sequence(visit.signal);
+    playHero(s);
 
-  const card = $('.band .claim-card');
-  if (card && !played(BAND_FLAG)) {
-    root.dataset.motionBand = ''; // keeps the card in its start state until it is seen
-    onceVisible(
-      card,
-      0.45,
-      () => {
-        markPlayed(BAND_FLAG);
-        playBand(s, card);
-        delete root.dataset.motionBand;
-      },
-      visit.signal,
-    );
+    const card = $('.band .claim-card');
+    if (card && !played(BAND_FLAG)) {
+      root.dataset.motionBand = ''; // keeps the card in its start state until it is seen
+      onceVisible(
+        card,
+        0.45,
+        () => {
+          try {
+            markPlayed(BAND_FLAG);
+            playBand(s, card);
+          } finally {
+            delete root.dataset.motionBand; // whatever happened, the card is never left hidden
+          }
+        },
+        visit.signal,
+      );
+    }
+  } catch (e) {
+    stop(); // a failure shows the final page rather than leaving anything hidden
+    throw e;
+  } finally {
+    // The animations now hold every start state, so the CSS one can go in the same frame.
+    delete root.dataset.motion;
   }
-  // The animations now hold every start state, so the CSS one can go in the same frame.
-  delete root.dataset.motion;
 }
 
 function stop() {
