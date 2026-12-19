@@ -1,0 +1,114 @@
+{
+  "provenance": {
+    "command": ".venv/bin/python scripts/export_portfolio.py --question-id q42 --seed 7",
+    "commit": "4ec2ff6efacc4a0628f96091c2e75320f564cf1d",
+    "date": "2026-12-18",
+    "provider": "offline",
+    "question_id": "q42",
+    "seed": 7,
+    "index_meta": {
+      "created_at": "2026-12-13T14:23:15+00:00",
+      "n_chunks": 13247,
+      "embedder": "lsa",
+      "dims": 256,
+      "n_filings": 20
+    }
+  },
+  "question": "How big were Sam's Club U.S. sales in FY2025?",
+  "answer": "Sam's Club U.S. had net sales of $90.2 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively [2]. Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively [3]. For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness [3].",
+  "claims": [
+    {
+      "id": 1,
+      "text": "Sam's Club U.S. had net sales of $90.2 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively.",
+      "verdict": "supported",
+      "risk": 0.076,
+      "evidence": {
+        "chunk_id": "WMT_FY2025_10-K::item1::0022",
+        "ticker": "WMT",
+        "fiscal_year": 2025,
+        "section": "1",
+        "section_title": "Business",
+        "passage": "Sam's Club U.S. had net sales of $90.2 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively."
+      }
+    },
+    {
+      "id": 2,
+      "text": "Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively.",
+      "verdict": "supported",
+      "risk": 0.076,
+      "evidence": {
+        "chunk_id": "WMT_FY2025_10-K::item7::0240",
+        "ticker": "WMT",
+        "fiscal_year": 2025,
+        "section": "7",
+        "section_title": "MD&A",
+        "passage": "Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively."
+      }
+    },
+    {
+      "id": 3,
+      "text": "For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness.",
+      "verdict": "supported",
+      "risk": 0.076,
+      "evidence": {
+        "chunk_id": "WMT_FY2025_10-K::item7::0240",
+        "ticker": "WMT",
+        "fiscal_year": 2025,
+        "section": "7",
+        "section_title": "MD&A",
+        "passage": "For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness."
+      }
+    }
+  ],
+  "injected": {
+    "answer": "Sam's Club U.S. had net sales of $74.1 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively [2]. Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively [3]. For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness [3].",
+    "kind": "number_change",
+    "wrong_value": "74.1",
+    "filing_value": "90.2",
+    "changed_claim_id": 1,
+    "claims": [
+      {
+        "id": 1,
+        "text": "Sam's Club U.S. had net sales of $74.1 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively.",
+        "verdict": "contradicted",
+        "risk": 0.818,
+        "evidence": {
+          "chunk_id": "WMT_FY2025_10-K::item1::0022",
+          "ticker": "WMT",
+          "fiscal_year": 2025,
+          "section": "1",
+          "section_title": "Business",
+          "passage": "Sam's Club U.S. had net sales of $90.2 billion for fiscal 2025, representing 13% of our consolidated fiscal 2025 net sales, and had net sales of $86.2 billion and $84.3 billion for fiscal 2024 and 2023, respectively."
+        }
+      },
+      {
+        "id": 2,
+        "text": "Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively.",
+        "verdict": "supported",
+        "risk": 0.076,
+        "evidence": {
+          "chunk_id": "WMT_FY2025_10-K::item7::0240",
+          "ticker": "WMT",
+          "fiscal_year": 2025,
+          "section": "7",
+          "section_title": "MD&A",
+          "passage": "Comparable sales at Sam's Club U.S. increased 4.7% and 2.3% in fiscal 2025 and 2024, respectively."
+        }
+      },
+      {
+        "id": 3,
+        "text": "For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness.",
+        "verdict": "supported",
+        "risk": 0.076,
+        "evidence": {
+          "chunk_id": "WMT_FY2025_10-K::item7::0240",
+          "ticker": "WMT",
+          "fiscal_year": 2025,
+          "section": "7",
+          "section_title": "MD&A",
+          "passage": "For fiscal 2025, Sam's Club U.S. comparable sales increased due to growth in transactions and unit volumes, with strong sales in grocery and health and wellness."
+        }
+      }
+    ]
+  }
+}

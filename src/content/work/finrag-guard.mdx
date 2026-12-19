@@ -17,32 +17,66 @@ stack: [Python, BM25 + dense retrieval, sentence-transformers, FastAPI, Streamli
 
 ## Question
 
-Write-up coming soon.
+AI answers about company filings sound just as sure when a figure is wrong as when it is right. A reader needs to know which sentence to check. So I asked: can a system answer questions about filings and then tell you, claim by claim, which of its own sentences the filing supports? And how much of a good benchmark score survives on real answers?
 
 ## Data
 
-Write-up coming soon.
+- **Filings.** <Claim id="finrag.index.filings" page="/work/finrag-guard" /> annual reports (<Plain>10-K</Plain>s) from SEC EDGAR, from large US companies such as Apple, JPMorgan and Walmart. I parsed them by Item, kept tables as rows with their units, and split them into <Claim id="finrag.index.chunks" page="/work/finrag-guard" /> chunks.
+- **Retrieval questions.** <Claim id="finrag.retrieval.questions" page="/work/finrag-guard" /> questions I wrote by hand, each with the phrases from the filing that answer it.
+- **Synthetic benchmark.** Real filing sentences that state a number, with errors planted on purpose: changed numbers, million and billion swapped, wrong years, swapped line items, flipped directions, made-up sentences, and right facts citing the wrong source. Light paraphrases that should still pass are mixed in. I split it by company: the dev companies were used only to fit a calibrated risk score, and every result is on <Claim id="finrag.benchmark.claims" page="/work/finrag-guard" /> claims from the held-out test companies.
+- **Real answers.** Two local models, `llama3.2:3b` and `qwen3:8b`, answered most of the same questions. I labelled each of their claims by hand against the source it cited. I fixed checker bugs only from a separate dev set of labels. The <Claim id="finrag.real.claims" page="/work/finrag-guard" /> test labels were never used for tuning.
 
 ## Method
 
-Write-up coming soon.
+**Retrieval.** A <Plain>BM25</Plain> index I wrote myself, plus dense vectors, merged with reciprocal rank fusion. A router turns a company name into a filter and a fiscal year into a small boost. An optional cross-encoder re-ranks the top passages.
+
+**Answering.** The answer must cite a source after every sentence. Anthropic, OpenAI-compatible, Ollama and an offline backend share one interface. The answer above comes from the offline one, which only quotes the filing.
+
+**Checking.** The checker splits the answer into claims, keeps each claim's citations, and finds the best evidence sentences. Then it combines signals:
+
+- A **numeric verifier**, the core of the project. It reads figures the way an analyst does: a table caption "in millions", a negative in brackets, the fiscal year, words like "increased". It then compares value, scale, year and direction with the evidence.
+- **NLI**: does the evidence support or contradict the wording? A simple word-based scorer by default, DeBERTa as an option.
+- A **citation check**: is the support in the source the claim actually cites?
+- An optional **LLM judge**. It is built but was not run for any result on this page.
+
+Rules turn the signals into a verdict: supported, contradicted or unverifiable. A logistic function with hand-set weights turns them into a risk score.
 
 ## Results
 
-Write-up coming soon.
+- On the synthetic benchmark the checker reached an F1 of <Claim id="finrag.f1.benchmark" page="/work/finrag-guard" /> and caught <Claim id="finrag.recall.benchmark" page="/work/finrag-guard" /> of the planted errors.
+- On real answers it caught <Claim id="finrag.recall.real" page="/work/finrag-guard" /> of <Claim id="finrag.real.hallucinated" page="/work/finrag-guard" /> real hallucinations. It also flagged <Claim id="finrag.falseflags.real" page="/work/finrag-guard" /> of the correct claims by mistake, mostly as unverifiable.
+- Retrieval Recall@6, the share of questions with an answering passage in the top six, was <Claim id="finrag.retrieval.recall6.hybrid" page="/work/finrag-guard" /> with hybrid search and <Claim id="finrag.retrieval.recall6.rerank" page="/work/finrag-guard" /> with the re-ranker, which is much slower per question.
+
+The second line is the one that matters. On real answers the checker is a reviewer's aid that points at sentences to read, not a gate that can pass or block an answer on its own.
 
 ## What I checked
 
-Write-up coming soon.
+The benchmark flatters the checker. A planted error changes one figure and copies the rest, so the claim and the evidence line up word for word. Real answers reword, round and add framing sentences, and the checker reads many of those as unsupported. That is why the false flags rise on real answers.
+
+- **I kept dev and test labels apart.** Every fix came from dev labels, so the real-world numbers above are on labels I never tuned on.
+- **The neural model did not win by default.** DeBERTa flagged fewer correct real claims, but it scored lower on the benchmark and called more correct claims contradicted. I kept the simpler scorer as the default and published both results.
+- **I looked for what the benchmark could not see.** The numeric verifier gave every figure a small tolerance for rounding. So an exact figure from the neighbouring year could pass when the two years were close. The benchmark never tested that case. I gave exact figures no tolerance and re-ran everything. One correct real test claim got worse. I reported it rather than tune it away.
+- **How it catches errors.** Most real hallucinations it caught were marked unverifiable, not contradicted. It usually notices missing support rather than pointing at the figure that disagrees.
 
 ## Limitations
 
-Write-up coming soon.
+- About half of the correct real claims are flagged. That is the main weakness.
+- There are only <Claim id="finrag.real.hallucinated" page="/work/finrag-guard" /> real hallucinations, all from the smaller model, so the real-world catch rate is a rough figure.
+- The labels are one person's judgement: mine.
+- It is weakest on sentences that pair several years with several figures, and on swapped line items.
+- The risk score uses hand-set weights. It ranks claims; it is not a probability.
+- The LLM judge has not been run, and the Anthropic and OpenAI backends have not been tested live. The real answers came from local models.
+- The corpus is small: <Claim id="finrag.index.filings" page="/work/finrag-guard" /> filings.
 
 ## What I'd do next
 
-Write-up coming soon.
+- Lower the false flags with an NLI model trained on financial text, and collect more real labels from more models.
+- Run the LLM-judge signal and measure what it adds.
+- Check derived figures, such as a margin or a growth rate, with a calculator step.
+- Untangle sentences that pair several years with several figures.
 
 ## How I built it
 
-I built this with an AI coding assistant. I made the design decisions, checked every result, and can explain each one.
+I planned the project in a written spec with phases and checks, then built it with Claude Code as an AI coding assistant. I made the design and evaluation decisions, reviewed and tested the code, ran the experiments and labelled the real claims myself. I can explain every decision on this page.
+
+Every neural part has an offline fallback, so the whole system runs and is tested with no API keys or model downloads. The test suite runs offline in CI on GitHub Actions, with lint and an evaluation smoke test that fails the build if F1 or numeric recall falls below a floor. CI also builds the Docker image and queries its API. The results tables in the repo are written by the evaluation script, not typed by hand.

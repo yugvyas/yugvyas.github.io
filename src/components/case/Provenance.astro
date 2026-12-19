@@ -19,7 +19,7 @@ const { short, href } = provenance({ repo, commit, path });
 ---
 
 <p class="provenance">
-  Data: <code>{command}</code> <span aria-hidden="true">·</span> {date} <span aria-hidden="true">·</span>
+  Data: <code>{command}</code> <span aria-hidden="true">·</span> {date} <span aria-hidden="true">·</span>{' '}
   commit <a href={href} rel="noopener"><code>{short}</code></a>
 </p>
 

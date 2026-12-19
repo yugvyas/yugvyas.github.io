@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import Claim from '../../components/Claim.astro';
 import Plain from '../../components/Plain.astro';
+import ClaimInspector from '../../components/islands/ClaimInspector.astro';
 import { getWork, type WorkEntry } from '../../lib/work/entries';
 import { registerQuantyxClaims } from '../../lib/live/quantyx';
 import type { ProjectSlug } from '../../lib/claims/types';
@@ -22,7 +23,9 @@ await registerQuantyxClaims();
 const { Content } = await render(entry);
 
 // Each project's interactive piece (Tasks 13-16). A project without one renders none.
-const INTERACTIVE: Partial<Record<ProjectSlug, AstroComponentFactory>> = {};
+const INTERACTIVE: Partial<Record<ProjectSlug, AstroComponentFactory>> = {
+  'finrag-guard': ClaimInspector,
+};
 const Interactive = INTERACTIVE[entry.data.slug];
 ---
 

@@ -130,7 +130,9 @@ test.describe('case-study pages', () => {
     expect(await screen.locator('.stack li').count()).toBeGreaterThan(1);
     await expect(screen.locator('.meta')).toContainText('Dec 2026');
     await expect(screen.locator('.meta')).toContainText('Solo project');
-    // No interactive piece yet, so no empty box for one.
+    // FinRAG-Guard has its claim inspector; a project without an interactive gets no empty box.
+    await expect(page.locator('.interactive')).toHaveCount(1);
+    await page.goto('/work/withyou');
     await expect(page.locator('.interactive')).toHaveCount(0);
   });
 

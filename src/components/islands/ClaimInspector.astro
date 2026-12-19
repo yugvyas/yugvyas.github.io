@@ -1,0 +1,520 @@
+---
+// Spec §7.4, FinRAG-Guard's interactive: a real checked answer. Each claim is a button that
+// opens its verdict, risk, evidence passage and source. A toggle swaps in the injected test,
+// where one figure was changed on purpose. Everything shown comes from the exported
+// checked_answer.json (copied verbatim, linked at its pinned commit).
+//
+// Without JavaScript the same claims are listed in <details> (the .fallback list). The script
+// replaces that list with the live version, and copies each claim's detail into the panel
+// from it, so the two never disagree.
+import raw from '../../data/projects/finrag/checked_answer.json';
+import { inspectorView, type CheckedAnswer, type InspectorClaim } from '../../lib/finrag/inspector';
+import Provenance from '../case/Provenance.astro';
+
+const data = raw as CheckedAnswer;
+const view = inspectorView(data);
+const PANEL_ID = 'claim-panel';
+
+const sourceLine = (c: InspectorClaim) => [c.source.ticker, c.source.year, c.source.section, c.source.title];
+---
+
+<section class="inspector" data-inspector aria-labelledby="inspector-title">
+  <div class="head">
+    <h2 id="inspector-title">Check a real answer</h2>
+    <p class="intro">
+      FinRAG-Guard answered this question from the filings, then checked each claim against the passage it cites.
+      Choose a claim to see the evidence. The injected test changes one figure on purpose, to show a caught error.
+    </p>
+  </div>
+
+  <p class="question">
+    <span class="data-label">Question</span>
+    <span class="question-text">{view.question}</span>
+  </p>
+
+  <div class="live" hidden>
+    <div class="toggle" role="group" aria-label="Answer to check">
+      {
+        view.sets.map((s, i) => (
+          <button type="button" class="toggle-btn" data-show={s.kind} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {s.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="body">
+      <div class="answers">
+        {
+          view.sets.map((s, i) => (
+            <ol class="answer" data-set={s.kind} hidden={i !== 0} aria-label={s.label}>
+              {s.claims.map((c) => (
+                <li>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-id={c.id}
+                    aria-expanded="false"
+                    aria-controls={PANEL_ID}
+                  >
+                    <span class="chip-text">
+                      {c.textParts ? (
+                        <>
+                          {c.textParts.before}
+                          <mark>{c.textParts.figure}</mark>
+                          {c.textParts.after}
+                        </>
+                      ) : (
+                        c.text
+                      )}{' '}
+                      <span class="cite">{c.cite}</span>
+                    </span>
+                    <span class="verdict-tag data-label" data-verdict={c.verdict}>
+                      {c.label}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ))
+        }
+      </div>
+
+      <div class="panel" id={PANEL_ID} role="region" aria-label="Evidence for the chosen claim">
+        <p class="panel-empty">Choose a claim to see its verdict, risk and evidence.</p>
+        <div class="panel-body"></div>
+      </div>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </div>
+
+  <div class="fallback">
+    {
+      view.sets.map((s) => (
+        <div class="fallback-set">
+          <h3>{s.label}</h3>
+          <ul>
+            {s.claims.map((c) => (
+              <li>
+                <details data-key={c.key}>
+                  <summary>
+                    <span class="verdict-tag data-label" data-verdict={c.verdict}>
+                      {c.label}
+                    </span>{' '}
+                    {c.text}
+                  </summary>
+                  <div class="detail" data-detail>
+                    <p class="detail-verdict">
+                      <span class="verdict-tag data-label" data-verdict={c.verdict}>
+                        {c.label}
+                      </span>
+                    </p>
+                    {c.changed && (
+                      <p class="figures">
+                        The answer says <mark>{c.changed.wrong}</mark>. The filing says{' '}
+                        <strong>{c.changed.filing}</strong>.
+                      </p>
+                    )}
+                    <p class="risk">
+                      <span class="data-label">Risk</span>
+                      <span class="bar" aria-hidden="true">
+                        <span class="fill" style={`--risk: ${c.risk}`} />
+                      </span>
+                      <span class="risk-value">{c.riskDisplay}</span>
+                    </p>
+                    <figure class="evidence">
+                      <blockquote>
+                        {c.passageParts ? (
+                          <>
+                            {c.passageParts.before}
+                            <strong>{c.passageParts.figure}</strong>
+                            {c.passageParts.after}
+                          </>
+                        ) : (
+                          c.passage
+                        )}
+                      </blockquote>
+                      <figcaption class="source data-label">
+                        {sourceLine(c).map((part, k) => (
+                          <>
+                            {k > 0 && <span aria-hidden="true"> · </span>}
+                            <span>{part}</span>
+                          </>
+                        ))}
+                      </figcaption>
+                    </figure>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="caption">
+    Risk is the checker’s own score, from hand-set weights on its warning signals. It is not a probability. A claim
+    that trips no warning gets the lowest score, so every supported claim here shows the same value.
+  </p>
+  <Provenance
+    command={data.provenance.command}
+    date={data.provenance.date}
+    repo="yugvyas/FinRAG-Guard"
+    commit="2b0f2ac03c7fe6d70a790b76a6c9dad3ffa657d7"
+    path="docs/portfolio/checked_answer.json"
+  />
+</section>
+
+<script src="../../scripts/claim-inspector.ts"></script>
+
+<style>
+  .inspector {
+    padding: clamp(var(--space-4), 3vw, var(--space-6));
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  /* Hidden means hidden, whatever display a class sets. */
+  .inspector [hidden] {
+    display: none !important;
+  }
+
+  h2 {
+    font-size: var(--text-lede);
+    font-weight: 650;
+    line-height: var(--leading-snug);
+    letter-spacing: -0.01em;
+  }
+
+  .intro {
+    max-width: 62ch;
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+  }
+
+  .question {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .question .data-label {
+    color: var(--text-soft);
+  }
+
+  .question-text {
+    font-size: var(--text-lede);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+
+  /* The two answers: a two-button switch, the chosen one filled navy. */
+  .toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
+
+  .toggle-btn {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--navy);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 550;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .toggle-btn:active {
+    transform: scale(0.97);
+  }
+
+  .toggle-btn[aria-pressed='true'] {
+    background: var(--navy);
+    color: var(--paper);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+
+  .answer {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A claim: the sentence and its citation, with the verdict in words beside it. */
+  .chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .chip[aria-expanded='true'] {
+    border-color: var(--navy);
+    box-shadow: inset 0 0 0 1px var(--navy);
+    background: var(--white);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      border-color: var(--navy);
+    }
+  }
+
+  .chip:focus-visible,
+  .toggle-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .chip-text {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .cite {
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Verdicts are words first. Contradicted is the band's stamp: orange text, only on night. */
+  .verdict-tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.35em 0.65em;
+    border: 1px solid var(--navy);
+    border-radius: 4px;
+    color: var(--text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .verdict-tag::before {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .verdict-tag[data-verdict='supported']::before,
+  .verdict-tag[data-verdict='contradicted']::before {
+    background: currentColor;
+  }
+
+  .verdict-tag[data-verdict='unverifiable'] {
+    border-style: dashed;
+  }
+
+  .verdict-tag[data-verdict='contradicted'] {
+    border-color: var(--night);
+    background: var(--night);
+    color: var(--orange);
+  }
+
+  /* The changed figure: an orange underline on paper, never orange text. */
+  mark {
+    position: relative;
+    background: none;
+    color: inherit;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.1em;
+    height: 2px;
+    background: var(--orange);
+    pointer-events: none;
+  }
+
+  .panel {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .panel-empty {
+    color: var(--text-soft);
+    font-size: var(--text-small);
+  }
+
+  /* One claim's detail: in the panel, and inside each <details> without JavaScript. */
+  .detail {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .figures {
+    font-size: var(--text-body);
+  }
+
+  .figures strong {
+    font-weight: 650;
+  }
+
+  .risk {
+    display: grid;
+    grid-template-columns: auto minmax(4rem, 14rem) auto;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .risk .data-label {
+    color: var(--text-soft);
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--hairline);
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--navy);
+    transform: scaleX(var(--risk));
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .risk-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evidence {
+    margin: 0;
+  }
+
+  blockquote {
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--navy);
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+
+  blockquote strong {
+    font-weight: 650;
+  }
+
+  .source {
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+  }
+
+  .fallback {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+
+  .fallback h3 {
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .fallback ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .fallback details {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  .fallback summary {
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .fallback .verdict-tag {
+    margin-right: var(--space-2);
+  }
+
+  .fallback .detail {
+    margin-top: var(--space-4);
+  }
+
+  /* In <summary> the tag already says it; the detail's own copy is for the panel. */
+  .fallback .detail-verdict {
+    display: none;
+  }
+
+  .caption {
+    max-width: 62ch;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .inspector :global(.provenance) {
+    margin-top: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+
+  /* Wide: the answer on the left, the open claim's evidence beside it. */
+  @media (min-width: 64rem) {
+    .toggle-btn {
+      flex-grow: 0;
+    }
+
+    .body {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .panel {
+      padding-top: 0;
+      padding-left: var(--space-6);
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+    }
+  }
+</style>
