@@ -63,6 +63,19 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Night, darkened: shadows on the night band are tinted, never raw black. */
+  --shadow-night: oklch(from var(--night) calc(l * 0.5) c h / 0.6);
+}
+
+/*
+ * How much of a drawn line shows (underline, strike, marked figure): their ::after is
+ * scaleX(var(--draw)). Registered so the home motion can animate it; 1 = fully drawn.
+ */
+@property --draw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
 }
 
 /* The navy band and any page rendered with Base's `dark` prop. */

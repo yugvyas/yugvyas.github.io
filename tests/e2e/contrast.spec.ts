@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Spec §6.2: navy body text, --ink-soft labels and any orange text must pass WCAG AA.
+// Measured on the final page: reduced motion renders it at once (the home motion only
+// fades elements in, so mid-animation opacities are transient; see home-motion.spec.ts).
+test.use({ reducedMotion: 'reduce' });
+
 for (const width of [360, 1440]) {
   test(`home has no colour-contrast violations at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

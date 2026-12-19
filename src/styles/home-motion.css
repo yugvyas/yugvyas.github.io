@@ -1,0 +1,52 @@
+/*
+ * Start states for the home motion (spec §10). They apply only while the head script's
+ * html[data-motion="home"] is set (motion allowed, first load of "/" in this tab), and for
+ * the band while html[data-motion-band] is set (until the card is seen). Without either
+ * attribute the page is final from the first paint. src/scripts/home-motion.ts animates
+ * each one back to the plain CSS, so every rule here must match a from-keyframe there.
+ */
+html[data-motion='home'] .hero .word {
+  opacity: 0;
+  transform: translateY(0.35em);
+}
+
+html[data-motion='home'] .hero [data-underline],
+html[data-motion='home'] .before-after .old {
+  --draw: 0;
+}
+
+html[data-motion='home'] .before-after .ba-arrow {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+html[data-motion='home'] .before-after .new {
+  opacity: 0;
+}
+
+html[data-motion='home'] .honest-table .coda {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+:is(html[data-motion='home'], html[data-motion-band]) .band mark {
+  --draw: 0;
+}
+
+:is(html[data-motion='home'], html[data-motion-band]) .band .stamp {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+:is(html[data-motion='home'], html[data-motion-band]) .band .evidence {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+:is(html[data-motion='home'], html[data-motion-band]) .band .fill {
+  transform: scaleX(0);
+}
+
+:is(html[data-motion='home'], html[data-motion-band]) .band .risk-value {
+  opacity: 0;
+}

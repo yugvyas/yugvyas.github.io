@@ -2,6 +2,7 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import lastGoodJson from '../../data/live/quantyx.last-good.json';
 import { registerLiveClaims } from '../claims/registry.ts';
+import { formatIST, formatISTDate } from '../ist';
 import type { Claim, PublicSource } from '../claims/types';
 
 export interface SkillCount {
@@ -189,4 +190,33 @@ export function registerQuantyxClaims(): Promise<QuantyxLive> {
     return live;
   });
   return registered;
+}
+
+/**
+ * How long after its run quantyx's numbers may still be called live. quantyx runs daily;
+ * two hours of slack covers a late cron before "Live · ran HH:MM IST" would mean yesterday.
+ */
+export const FRESH_FOR_MS = 26 * 3600_000;
+
+export interface BadgeState {
+  stale: boolean;
+  /** The run time, for <time datetime>. */
+  datetime: string;
+  /** "HH:MM" (IST) when live, else the India date, e.g. "18 Dec 2026". */
+  time: string;
+  /** The badge's lead text as read: "Live · ran 09:30 IST" or "Last run 18 Dec 2026". */
+  text: string;
+}
+
+/** Live only if this build fetched the stats and the run is under FRESH_FOR_MS old at `now`. */
+export function badgeState(live: Pick<QuantyxLive, 'stale' | 'generated_at'>, now: Date): BadgeState {
+  const ran = new Date(live.generated_at);
+  const stale = live.stale || now.getTime() - ran.getTime() > FRESH_FOR_MS;
+  const time = stale ? formatISTDate(ran) : formatIST(ran);
+  return {
+    stale,
+    datetime: live.generated_at,
+    time,
+    text: stale ? `Last run ${time}` : `Live · ran ${time} IST`,
+  };
 }

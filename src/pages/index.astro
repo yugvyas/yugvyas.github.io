@@ -4,6 +4,7 @@ import Hero from '../components/home/Hero.astro';
 import FeatureBand from '../components/home/FeatureBand.astro';
 import WorkList from '../components/home/WorkList.astro';
 import { registerQuantyxClaims } from '../lib/live/quantyx';
+import '../styles/home-motion.css';
 
 // Fetches quantyx's live stats once per build (last-good on failure) and registers its claims.
 const live = await registerQuantyxClaims();
@@ -17,3 +18,5 @@ const live = await registerQuantyxClaims();
   <FeatureBand />
   <WorkList live={live} />
 </Base>
+
+<script src="../scripts/home-motion.ts"></script>

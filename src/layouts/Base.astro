@@ -25,6 +25,28 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/*
+      Home motion gate (spec §10), before first paint. Only on a full load of "/", with motion
+      allowed and the hero not yet played in this tab, does the page start hidden for
+      src/scripts/home-motion.ts to play. If that script never runs, the page shows after 3 s.
+    */}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        try {
+          if (
+            (location.pathname === '/' || location.pathname === '/index.html') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !sessionStorage.getItem('home-played')
+          ) {
+            d.dataset.motion = 'home';
+            setTimeout(function () {
+              if (d.dataset.motion === 'home') delete d.dataset.motion;
+            }, 3000);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

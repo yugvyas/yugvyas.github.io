@@ -18,7 +18,8 @@ assertPair(b, a);
 {/*
   Screen readers hear "was 91%, now 76%"; the hidden words keep the relation the
   strike and arrow show. Kept on one line so no stray spaces enter the text.
-  data-count-* are raw values for the count-down (Task 11); formatted with data-count-format.
+  data-count-* are raw values for the count-down (src/scripts/home-motion.ts), formatted with
+  data-count-format so every frame looks like the final value.
 */}
 <span class="before-after"><span class="visually-hidden">was </span><s class="old" data-reveal><Claim id={before} page={page} /></s><Arrow class="ba-arrow" data-reveal /><span class="visually-hidden">, now </span><span class="new" data-reveal data-count-from={b.value} data-count-to={a.value} data-count-format={a.format}><Claim id={after} page={page} /></span></span>
 
@@ -48,6 +49,7 @@ assertPair(b, a);
     top: 52%;
     height: max(2px, 0.06em);
     background: currentColor;
+    transform: scaleX(var(--draw, 1));
     transform-origin: left center;
     pointer-events: none;
   }

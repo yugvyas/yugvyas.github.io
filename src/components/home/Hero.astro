@@ -1,6 +1,6 @@
 ---
-// Spec §7.2 item 2. data-reveal / data-underline are hooks for the load motion (Task 11);
-// without it everything is drawn in its final state.
+// Spec §7.2 item 2. data-reveal marks what the load motion moves (src/scripts/home-motion.ts);
+// without it everything is drawn in its final state. The name line, lede and buttons stay still.
 import Arrow from '../Arrow.astro';
 import HonestTable from './HonestTable.astro';
 
@@ -9,8 +9,8 @@ const headline = 'Every number on this site got smaller when I checked it.'.spli
 
 <section class="hero wrap" aria-labelledby="hero-title">
   <p class="who">
-    <span class="who-name" data-reveal>Yug Vyas</span>
-    <span class="who-role" data-reveal
+    <span class="who-name">Yug Vyas</span>
+    <span class="who-role"
       >Data science &amp; ML student <span aria-hidden="true">·</span> IIT Jodhpur (online) + ITM Baroda <span
         aria-hidden="true">·</span
       > 2028</span
@@ -37,11 +37,11 @@ const headline = 'Every number on this site got smaller when I checked it.'.spli
 
   <div class="below">
     <div class="intro">
-      <p class="lede" data-reveal>
+      <p class="lede">
         I build machine-learning systems, then try to break their results: leakage, duplicate data, drift,
         benchmarks that flatter. What's left is what I publish.
       </p>
-      <div class="ctas" data-reveal>
+      <div class="ctas">
         <a class="btn btn-primary" href="/work/finrag-guard">Read the FinRAG-Guard case study<Arrow /></a>
         <a class="btn btn-ghost" href="#work">See all work<Arrow direction="down" /></a>
       </div>
@@ -88,7 +88,7 @@ const headline = 'Every number on this site got smaller when I checked it.'.spli
     display: inline-block;
   }
 
-  /* Drawn under the word with a pseudo-element (not text-decoration) so Task 11 can scale it in. */
+  /* Drawn under the word with a pseudo-element (not text-decoration) so the motion can scale it in. */
   .underline {
     position: relative;
   }
@@ -101,6 +101,7 @@ const headline = 'Every number on this site got smaller when I checked it.'.spli
     bottom: 0.02em;
     height: 0.085em;
     background: var(--orange);
+    transform: scaleX(var(--draw, 1));
     transform-origin: left center;
     pointer-events: none;
   }

@@ -19,6 +19,10 @@ const WORK = [
 const squash = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
 test.describe('home page', () => {
+  // These check the page's content and its final look. The load motion (home-motion.spec.ts)
+  // replays the numbers and holds the band until seen; reduced motion shows the final page at once.
+  test.use({ reducedMotion: 'reduce' });
+
   test('has exactly one h1, the headline, with "smaller" underlined by a drawn line', async ({ page }) => {
     await page.goto('/');
     const h1 = page.locator('h1');
@@ -201,25 +205,6 @@ test.describe('home page', () => {
     }
   });
 
-  test('quantyx shows when it last ran; a stale run says "Last run" and its dot stays still', async ({ page }) => {
-    await page.goto('/');
-    const badge = page.locator('#work .live-badge');
-    await expect(badge).toHaveCount(1);
-    const stale = (await badge.getAttribute('data-stale')) === 'true';
-    const text = squash(await badge.innerText());
-    const animating = await badge
-      .locator('.dot')
-      .evaluate((el) => el.getAnimations({ subtree: true }).some((a) => a.playState === 'running'));
-    if (stale) {
-      expect(text).toMatch(/^Last run \d{1,2} [A-Z][a-z]{2} \d{4} · [\d,]+ roles$/i);
-      expect(animating).toBe(false);
-    } else {
-      expect(text).toMatch(/^Live · ran \d{2}:\d{2} IST · [\d,]+ roles$/i);
-      expect(animating).toBe(true);
-    }
-    expect(await badge.locator('a').getAttribute('href')).toMatch(PINNED_BLOB);
-  });
-
   test('also built: WithYou, linking to its short page', async ({ page }) => {
     await page.goto('/');
     const also = page.locator('.also-built');
@@ -281,6 +266,28 @@ test.describe('home page', () => {
       }
     });
   }
+});
+
+test.describe('home page, live badge', () => {
+  // Motion allowed: a fresh run's dot must really pulse.
+  test('quantyx shows when it last ran; a stale run says "Last run" and its dot stays still', async ({ page }) => {
+    await page.goto('/');
+    const badge = page.locator('#work .live-badge');
+    await expect(badge).toHaveCount(1);
+    const stale = (await badge.getAttribute('data-stale')) === 'true';
+    const text = squash(await badge.innerText());
+    const animating = await badge
+      .locator('.dot')
+      .evaluate((el) => el.getAnimations({ subtree: true }).some((a) => a.playState === 'running'));
+    if (stale) {
+      expect(text).toMatch(/^Last run \d{1,2} [A-Z][a-z]{2} \d{4} · [\d,]+ roles$/i);
+      expect(animating).toBe(false);
+    } else {
+      expect(text).toMatch(/^Live · ran \d{2}:\d{2} IST · [\d,]+ roles$/i);
+      expect(animating).toBe(true);
+    }
+    expect(await badge.locator('a').getAttribute('href')).toMatch(PINNED_BLOB);
+  });
 });
 
 test.describe('home page without JavaScript', () => {

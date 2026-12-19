@@ -2,15 +2,15 @@
 // Spec §7.2 item 5. Each row: name (links to the case study), one line, tags and an
 // honest result that reuses a registry claim. quantyx's result is its live badge.
 import Claim from '../Claim.astro';
-import { formatIST, formatISTDate } from '../../lib/ist';
-import type { QuantyxLive } from '../../lib/live/quantyx';
+import { badgeState, type QuantyxLive } from '../../lib/live/quantyx';
 
 interface Props {
   live: QuantyxLive;
 }
 
 const { live } = Astro.props;
-const ranAt = new Date(live.generated_at);
+// Decided at build time; the daily rebuild keeps it current.
+const badge = badgeState(live, new Date());
 
 const projects = [
   {
@@ -51,7 +51,9 @@ const projects = [
       projects.map((p) => (
         <li class="work-row">
           <h3 class="name">
-            <a href={`/work/${p.slug}`}>{p.name}</a>
+            <a href={`/work/${p.slug}`}>
+              <span class="name-text">{p.name}</span>
+            </a>
           </h3>
           <p class="desc">{p.desc}</p>
           <ul class="tags" aria-label="Built with">
@@ -68,16 +70,15 @@ const projects = [
                 <span class="result-label">{p.result.label}</span>
               </>
             ) : (
-              <span class="live-badge data-label" data-stale={String(live.stale)}>
-                <span class:list={['dot', { pulse: !live.stale }]} aria-hidden="true" />
-                {live.stale ? (
+              <span class="live-badge data-label" data-stale={String(badge.stale)}>
+                <span class:list={['dot', { pulse: !badge.stale }]} aria-hidden="true" />
+                {badge.stale ? (
                   <>
-                    Last run <time datetime={live.generated_at}>{formatISTDate(ranAt)}</time>
+                    Last run <time datetime={badge.datetime}>{badge.time}</time>
                   </>
                 ) : (
                   <>
-                    Live <span aria-hidden="true">·</span> ran{' '}
-                    <time datetime={live.generated_at}>{formatIST(ranAt)}</time> IST
+                    Live <span aria-hidden="true">·</span> ran <time datetime={badge.datetime}>{badge.time}</time> IST
                   </>
                 )}{' '}
                 <span aria-hidden="true">·</span> <Claim id="quantyx.postings" page="/" /> roles
@@ -139,8 +140,19 @@ const projects = [
     inset: 0;
   }
 
+  /*
+   * Rows nudge on hover (spec §10). The text moves, not the link: a transform on the link
+   * would make it the containing block of its row-wide ::after and shrink the hit area.
+   * An underline does not reach into an inline-block, so it is drawn on the text too.
+   */
+  .name-text {
+    display: inline-block;
+    transition: transform 200ms var(--ease-out);
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .work-row:hover .name a {
+    .work-row:hover .name-text {
+      transform: translateX(0.375rem);
       text-decoration: underline;
       text-decoration-color: var(--orange);
       text-decoration-thickness: 2px;

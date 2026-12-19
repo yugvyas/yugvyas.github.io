@@ -29,7 +29,7 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     </div>
 
     <figure class="band-figure">
-      <div class="claim-card" data-reveal>
+      <div class="claim-card">
         <p class="meta data-label">
           <span>{card.company}</span>{' '}<span aria-hidden="true">·</span>{' '}<span>{card.filing}</span>{' '}<span
             aria-hidden="true">·</span
@@ -51,7 +51,9 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
         <p class="risk data-label" data-reveal>
           <span>Risk</span>
           <span class="bar" aria-hidden="true"><span class="fill" style={`--risk: ${card.risk}`}></span></span>
-          <span class="risk-value">{card.riskDisplay}</span>
+          <span class="risk-value" data-count-from="0" data-count-to={card.risk} data-count-format="dec2"
+            >{card.riskDisplay}</span
+          >
         </p>
       </div>
       <figcaption>
@@ -137,7 +139,7 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     border-radius: 10px;
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.35);
+    box-shadow: 0 1.25rem 3rem var(--shadow-night);
   }
 
   .meta {
@@ -163,7 +165,7 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     white-space: nowrap;
   }
 
-  /* Drawn, so Task 11 can scale it in. */
+  /* Drawn, so the band motion can scale it in. */
   mark::after {
     content: '';
     position: absolute;
@@ -172,6 +174,7 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     bottom: -0.12em;
     height: 3px;
     background: var(--orange);
+    transform: scaleX(var(--draw, 1));
     transform-origin: left center;
     pointer-events: none;
   }
@@ -194,6 +197,7 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     background: var(--night);
     color: var(--orange);
     font-weight: 600;
+    transform-origin: left center; /* the stamp lands from its left edge */
   }
 
   .evidence {
@@ -212,6 +216,10 @@ const tags = ['RAG', 'Hybrid retrieval', 'NLI', 'Runs offline'];
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--space-5);
+  }
+
+  .risk-value {
+    font-variant-numeric: tabular-nums;
   }
 
   .bar {
