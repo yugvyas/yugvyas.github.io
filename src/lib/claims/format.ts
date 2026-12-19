@@ -18,8 +18,12 @@ export function formatValue(value: number, format: Format): string {
       return `${roundHalfAway(value * 100, 0)}%`;
     case 'pct1':
       return `${roundHalfAway(value * 100, 1).toFixed(1)}%`;
+    case 'pts1':
+      return `${roundHalfAway(value, 1).toFixed(1)}%`;
     case 'dec2':
       return roundHalfAway(value, 2).toFixed(2);
+    case 'dec3':
+      return roundHalfAway(value, 3).toFixed(3);
     case 'int':
       return String(roundHalfAway(value, 0));
     case 'intComma':

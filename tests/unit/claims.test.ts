@@ -140,6 +140,16 @@ describe('formatClaim decimal ties', () => {
     expect(formatClaim(claim({ value: -0.001, format: 'pct0' }))).toBe('0%');
     expect(formatClaim(claim({ value: -0.2, format: 'intComma' }))).toBe('0');
   });
+  it('formats three decimals', () => {
+    expect(formatClaim(claim({ value: 0.7137995563569381, format: 'dec3' }))).toBe('0.714');
+    expect(formatClaim(claim({ value: 0.9675, format: 'dec3' }))).toBe('0.968');
+  });
+  it('formats a value already in percent with one decimal', () => {
+    expect(formatClaim(claim({ value: 15.323247559893522, format: 'pts1' }))).toBe('15.3%');
+    expect(formatClaim(claim({ value: 22.7715686900877, format: 'pts1' }))).toBe('22.8%');
+    expect(formatClaim(claim({ value: 10, format: 'pts1' }))).toBe('10.0%');
+    expect(formatClaim(claim({ value: -0.01, format: 'pts1' }))).toBe('0.0%');
+  });
   it('keeps the home display strings', () => {
     expect(formatClaim(claim({ value: 0.91, format: 'pct0' }))).toBe('91%');
     expect(formatClaim(claim({ value: 1587, format: 'intComma' }))).toBe('1,587');

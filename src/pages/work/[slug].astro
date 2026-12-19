@@ -6,6 +6,7 @@ import Claim from '../../components/Claim.astro';
 import Plain from '../../components/Plain.astro';
 import ClaimInspector from '../../components/islands/ClaimInspector.astro';
 import ReviewDesk from '../../components/islands/ReviewDesk.astro';
+import DimensionString from '../../components/islands/DimensionString.astro';
 import { getWork, type WorkEntry } from '../../lib/work/entries';
 import { registerQuantyxClaims } from '../../lib/live/quantyx';
 import type { ProjectSlug } from '../../lib/claims/types';
@@ -27,6 +28,7 @@ const { Content } = await render(entry);
 const INTERACTIVE: Partial<Record<ProjectSlug, AstroComponentFactory>> = {
   'finrag-guard': ClaimInspector,
   veridyx: ReviewDesk,
+  pricexplain: DimensionString,
 };
 const Interactive = INTERACTIVE[entry.data.slug];
 ---

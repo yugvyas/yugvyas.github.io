@@ -1,0 +1,443 @@
+{
+  "provenance": {
+    "regenerate": ".venv/bin/python -m scripts.export_portfolio",
+    "commit": "55d52f6",
+    "generated": "2026-12-18",
+    "data": "Kaggle ruchi798, CC0; locality coordinates © OpenStreetMap contributors, ODbL",
+    "note": "2020 asking prices, not transaction prices"
+  },
+  "listings": [
+    {
+      "listing_id": 1342,
+      "city": "Bangalore",
+      "locality": "Electronic City Phase 2",
+      "bhk": 3,
+      "area_sqft": 1332.0,
+      "listed_price": 4861000.0,
+      "fair_price": 6671536.5,
+      "base_price": 7362812.8,
+      "steps": [
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -12.07,
+          "running_price": 6473787.95
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": -5.7,
+          "running_price": 6104679.08
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 4.86,
+          "running_price": 6401641.17
+        },
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": 3.77,
+          "running_price": 6643183.81
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 0.29,
+          "running_price": 6662246.39
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.22,
+          "running_price": 6677136.25
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": -0.08,
+          "running_price": 6671536.5
+        }
+      ]
+    },
+    {
+      "listing_id": 986,
+      "city": "Bangalore",
+      "locality": "Begur",
+      "bhk": 3,
+      "area_sqft": 1720.0,
+      "listed_price": 7223999.0,
+      "fair_price": 9648799.0,
+      "base_price": 7362812.8,
+      "steps": [
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": 49.03,
+          "running_price": 10973167.66
+        },
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -12.19,
+          "running_price": 9635942.3
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": -4.03,
+          "running_price": 9247836.3
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 2.63,
+          "running_price": 9490819.9
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 1.19,
+          "running_price": 9603461.17
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.26,
+          "running_price": 9628330.3
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": 0.21,
+          "running_price": 9648799.0
+        }
+      ]
+    },
+    {
+      "listing_id": 5776,
+      "city": "Chennai",
+      "locality": "Medavakkam",
+      "bhk": 1,
+      "area_sqft": 379.0,
+      "listed_price": 2075000.0,
+      "fair_price": 2934909.25,
+      "base_price": 7334149.87,
+      "steps": [
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": -51.32,
+          "running_price": 3570172.44
+        },
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -16.57,
+          "running_price": 2978546.28
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": 12.92,
+          "running_price": 3363341.33
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": -8.33,
+          "running_price": 3083021.76
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": -4.82,
+          "running_price": 2934512.42
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.02,
+          "running_price": 2935171.54
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": -0.01,
+          "running_price": 2934909.25
+        }
+      ]
+    },
+    {
+      "listing_id": 6082,
+      "city": "Chennai",
+      "locality": "Ambattur",
+      "bhk": 3,
+      "area_sqft": 1100.0,
+      "listed_price": 4510000.0,
+      "fair_price": 6280653.5,
+      "base_price": 7343654.41,
+      "steps": [
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": -13.56,
+          "running_price": 6347795.14
+        },
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -5.61,
+          "running_price": 5991690.43
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": 2.43,
+          "running_price": 6137067.38
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 1.5,
+          "running_price": 6229199.0
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 0.69,
+          "running_price": 6272402.54
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.35,
+          "running_price": 6294162.02
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": -0.21,
+          "running_price": 6280653.5
+        }
+      ]
+    },
+    {
+      "listing_id": 9953,
+      "city": "Delhi NCR",
+      "locality": "Uttam Nagar",
+      "bhk": 4,
+      "area_sqft": 1200.0,
+      "listed_price": 4600000.0,
+      "fair_price": 6548040.5,
+      "base_price": 7334149.87,
+      "steps": [
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -12.69,
+          "running_price": 6403427.42
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 8.33,
+          "running_price": 6936619.91
+        },
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": -4.1,
+          "running_price": 6652561.7
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": -3.53,
+          "running_price": 6418051.98
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 0.99,
+          "running_price": 6481628.09
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": 0.87,
+          "running_price": 6537984.53
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.15,
+          "running_price": 6548040.5
+        }
+      ]
+    },
+    {
+      "listing_id": 11715,
+      "city": "Delhi NCR",
+      "locality": "Noida",
+      "bhk": 3,
+      "area_sqft": 1100.0,
+      "listed_price": 2115000.0,
+      "fair_price": 3987226.75,
+      "base_price": 7348614.53,
+      "steps": [
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -24.78,
+          "running_price": 5527814.71
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": -15.88,
+          "running_price": 4649976.07
+        },
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": -11.09,
+          "running_price": 4134357.9
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": -2.76,
+          "running_price": 4020274.46
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": -1.01,
+          "running_price": 3979510.54
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": 0.29,
+          "running_price": 3991147.05
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": -0.1,
+          "running_price": 3987226.75
+        }
+      ]
+    },
+    {
+      "listing_id": 13826,
+      "city": "Hyderabad",
+      "locality": "Kondapur",
+      "bhk": 3,
+      "area_sqft": 2800.0,
+      "listed_price": 13400000.0,
+      "fair_price": 17869680.0,
+      "base_price": 7350191.54,
+      "steps": [
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": 125.34,
+          "running_price": 16563204.46
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 13.35,
+          "running_price": 18775187.75
+        },
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": -5.65,
+          "running_price": 17714970.03
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 2.49,
+          "running_price": 18156417.82
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": -1.0,
+          "running_price": 17974351.84
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": -0.91,
+          "running_price": 17811402.91
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": 0.33,
+          "running_price": 17869680.0
+        }
+      ]
+    },
+    {
+      "listing_id": 14186,
+      "city": "Hyderabad",
+      "locality": "Kukatpally",
+      "bhk": 3,
+      "area_sqft": 1695.0,
+      "listed_price": 9000000.0,
+      "fair_price": 12043448.0,
+      "base_price": 7362812.8,
+      "steps": [
+        {
+          "group": "area",
+          "label": "Floor area",
+          "effect_pct": 44.64,
+          "running_price": 10649880.63
+        },
+        {
+          "group": "amenities",
+          "label": "Amenities",
+          "effect_pct": 8.71,
+          "running_price": 11577447.39
+        },
+        {
+          "group": "bedrooms",
+          "label": "Bedrooms",
+          "effect_pct": 1.13,
+          "running_price": 11708156.68
+        },
+        {
+          "group": "position",
+          "label": "Position in city",
+          "effect_pct": 1.12,
+          "running_price": 11839433.04
+        },
+        {
+          "group": "resale",
+          "label": "Listing type",
+          "effect_pct": 0.87,
+          "running_price": 11942968.56
+        },
+        {
+          "group": "locality",
+          "label": "Locality price level",
+          "effect_pct": 0.72,
+          "running_price": 12028439.56
+        },
+        {
+          "group": "city",
+          "label": "City",
+          "effect_pct": 0.13,
+          "running_price": 12043448.0
+        }
+      ]
+    }
+  ]
+}

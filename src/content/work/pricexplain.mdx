@@ -10,38 +10,71 @@ links:
   code: https://github.com/yugvyas/priceXplain
 dates: Nov–Dec 2026
 role: Solo project
-resultClaims: [pricexplain.deals.all, pricexplain.deals.credible]
+resultClaims: [pricexplain.mdape, pricexplain.r2log, pricexplain.deals.all, pricexplain.deals.credible]
 stack: [Python, XGBoost, LightGBM, SHAP, Optuna, Streamlit]
 ---
 
 ## Question
 
-Write-up coming soon.
+Property portals in India show a price and little else. A buyer can't easily tell whether a listing is priced fairly, or why it costs what it does. I wanted a model that estimates a fair asking price for a listing, explains that estimate factor by factor, and points out listings priced well below it, without passing off data errors as bargains.
 
 ## Data
 
-Write-up coming soon.
+- **The listings.** "Housing Prices in Metropolitan Areas of India" is a public Kaggle dataset of <Claim id="pricexplain.data.raw" page="/work/pricexplain" /> listings from six cities, scraped around <Plain>2020</Plain>. I did not scrape them; the dataset's author did. These are asking prices, not transaction prices: what sellers asked in <Plain>2020</Plain>, not what homes sold for, and not today's market.
+- **Two cities left out.** In Mumbai and Kolkata, price barely follows flat size. In Kolkata the correlation between log price and log area is about <Claim id="pricexplain.data.kolkata_corr" page="/work/pricexplain" />, and a model trained on Kolkata alone did worse than predicting the average. That points to prices attached to the wrong listings in the original scrape, so I excluded both cities. With duplicates removed too, <Claim id="pricexplain.data.kept_cities" page="/work/pricexplain" /> listings were left.
+- **Mistyped prices.** I compared each listing's price per square foot with its own locality, not its whole city, using a robust z-score built on the median. After basic limits on size and price, that removed <Claim id="pricexplain.data.outliers" page="/work/pricexplain" /> outliers. Against a whole city the spread is so wide that a badly mistyped price can look normal.
+- **What's left.** <Claim id="pricexplain.data.listings" page="/work/pricexplain" /> listings in <Claim id="pricexplain.data.localities" page="/work/pricexplain" /> localities across Bangalore, Chennai, Delhi NCR and Hyderabad. I geocoded the localities with OpenStreetMap to give each listing a position and a distance to the city centre. The data has no floor, age, condition or view.
+
+Data: Kaggle ruchi<Plain>798</Plain>, CC0; locality coordinates © OpenStreetMap contributors, ODbL.
 
 ## Method
 
-Write-up coming soon.
+**The target is log price.** Prices are skewed and errors grow with price. On log price the model learns relative errors, never predicts a negative price, and its explanations come out as percentages.
+
+**Locality without leaking the answer.** Each locality is replaced by its average price per square foot, pulled towards its city's average when it has few listings. The averages are fitted on training rows only, and out of fold: each training row is encoded by an encoder that never saw its price.
+
+**Five models.** Linear and ridge regression, a random forest, XGBoost and LightGBM, the two boosted models tuned with Optuna and five-fold cross-validation. The test set holds back <Claim id="pricexplain.test.listings" page="/work/pricexplain" /> listings, chosen so each city keeps its share. XGBoost won on mean error and on R² on log price.
+
+**Every listing priced by a model that never saw it.** A model scoring the listings it trained on mostly echoes their prices back, so it finds no mispricing. I split all listings into five folds; each fold is priced by a model trained on the other four. A listing's price and its explanation come from the same model, which never saw it.
+
+**Explanations.** For each listing, SHAP, a method for explaining a model's predictions, splits the model's estimate into each input's share. Because the model works on log price, each share turns into a percentage. Related inputs are grouped into readable factors: locality price level, floor area, bedrooms, position in the city, city, amenities and new or resale. "From base price to fair price", at the top of this page, shows the chain for eight listings.
+
+**Deals.** The gap is how far the listed price sits below the fair price, as a share of the fair price. A listing counts as a deal when the gap is at least <Claim id="pricexplain.deals.threshold" page="/work/pricexplain" />%. A gap of <Claim id="pricexplain.deals.verify_gap" page="/work/pricexplain" />% or more is flagged "verify listing", because a gap that large is more likely a data error than a bargain.
 
 ## Results
 
-Write-up coming soon.
+**Accuracy.** On the held-out listings, XGBoost's typical error is <Claim id="pricexplain.mdape" page="/work/pricexplain" />: half its estimates are within that share of the asking price. R² on log price is <Claim id="pricexplain.r2log" page="/work/pricexplain" />. A linear model's typical error was <Claim id="pricexplain.mdape.linear" page="/work/pricexplain" />. By city, with every listing priced out of fold, the typical error runs from <Claim id="pricexplain.mdape.city.low" page="/work/pricexplain" /> in Hyderabad to <Claim id="pricexplain.mdape.city.high" page="/work/pricexplain" /> in Bangalore. I report these rather than R² on price in rupees, which a few very expensive homes dominate.
+
+**Deals.** <Claim id="pricexplain.deals.all" page="/work/pricexplain" /> listings sit at least <Claim id="pricexplain.deals.threshold" page="/work/pricexplain" />% below their fair price. <Claim id="pricexplain.deals.verify" page="/work/pricexplain" /> of them are flagged as likely data errors, which leaves <Claim id="pricexplain.deals.credible" page="/work/pricexplain" />. The median gap among all deals is <Claim id="pricexplain.deals.median_gap" page="/work/pricexplain" />. These are gaps between the model and an asking price, not verified bargains. The credible ones are those that survive the data-error flag; whether any is a real bargain takes someone checking the listing.
 
 ## What I checked
 
-Write-up coming soon.
+- **The leak.** The first version ran on an earlier synthetic dataset of made-up listings and scored R² <Claim id="pricexplain.leak.r2.before" page="/work/pricexplain" /> on price in rupees. That was too good for noisy prices, so I looked for what it was reading. There were three leaks: price per square foot (price divided by area) was an input; locality price levels were averaged over every listing, the row's own price included; and filling in missing values used price to find similar listings. I removed all three and, in the same change, began training on log price. On the same synthetic data and the same measure, R² fell to <Claim id="pricexplain.leak.r2.after" page="/work/pricexplain" />. Tests now fail if a price-derived column comes back.
+- **Those two figures are not the model above.** The <Claim id="pricexplain.r2log" page="/work/pricexplain" /> in the results comes later, from a different dataset (the real Kaggle listings, which replaced the synthetic ones) and a different measure (R² on log price). The two can't be read as one drop.
+- **The pull towards the middle.** The model over-values the cheapest listings and under-values the most expensive ones. So cheap listings are more likely to show up as deals.
+- **The chains add up.** The export checks that each listing's chain ends on the model's own estimate. This site checks it again when it builds: each step must follow from the one before, and the last must equal the fair price.
 
 ## Limitations
 
-Write-up coming soon.
+- The prices are <Plain>2020</Plain> asking prices, not transaction prices. The model estimates a fair asking price for that time, not what a home would sell for today.
+- The data has no floor, age, condition or view, which is much of what sets a price.
+- The pull towards the middle means cheap listings are over-represented among the deals.
+- Deals are gaps between the model and the asking price, not verified bargains.
+- The app's price range is a flat band the width of the typical error, not a true prediction interval.
+- The explanations describe the model, not the market: they say why the model priced a home where it did.
 
 ## What I'd do next
 
-Write-up coming soon.
+- Train on current prices, and on transaction prices if I can get them.
+- Add floor, age and condition where a source records them.
+- Replace the flat range with real prediction intervals, from quantile regression or conformal prediction.
+- Correct the pull towards the middle, so cheap listings aren't favoured as deals.
+- Finish the scrapers for the listing sites. They exist as frameworks, with retries and rate limits, but have no working page selectors.
 
 ## How I built it
 
-Write-up coming soon.
+I built it with Claude Code as an AI coding assistant. I made the modelling and evaluation decisions, and reviewed and tested the code. I can explain every decision on this page.
+
+The pytest tests check the leakage rules (no price-derived column in the trained model, an encoder that never uses a row's own price), that cross-fitting prices every listing, that the excluded cities stay out, and that the portfolio export closes every chain on the fair price. One test runs the whole Streamlit app headless. Library versions are pinned and the trained models are committed, so the app runs straight from a clone.
+
+The app has three tools: a Deal Finder, a valuation calculator and a rental-yield estimator. It is not public yet, so this page has no demo link.

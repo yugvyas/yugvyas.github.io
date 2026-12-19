@@ -1,0 +1,427 @@
+---
+// Spec §7.4, PriceXplain's interactive: the dimension string. Pick one of eight real listings and
+// read how the model gets from its base price to the listing's fair asking price, one grouped
+// SHAP factor at a time. Every price is read from reports/portfolio/dimension_strings.json,
+// copied verbatim and linked at its pinned commit, and checked at build (src/lib/pricexplain).
+//
+// Without JavaScript all eight chains are ordered lists (.fallback), the first listing first. The
+// script shows the picker instead and copies the chosen chain from those lists, so the two never
+// disagree.
+import strings from '../../data/projects/pricexplain/dimension_strings.json';
+import { dimensionView, type Bar, type DimensionFile, type ListingView } from '../../lib/pricexplain/dimension';
+import Provenance from '../case/Provenance.astro';
+
+const view = dimensionView(strings as DimensionFile);
+const COMMIT = 'e11234cfa6826e4b0f21a3c593a4b14edd752d06';
+const first = view.listings[0];
+
+type Row = {
+  kind: 'base' | 'step' | 'fair';
+  label: string;
+  effect: string;
+  price: string;
+  dir: 'base' | 'fair' | 'up' | 'down';
+  bar: Bar;
+};
+
+const rows = (l: ListingView): Row[] => [
+  { kind: 'base', label: 'Base price', effect: '', price: l.base, dir: 'base', bar: l.baseBar },
+  ...l.steps.map(
+    (s): Row => ({ kind: 'step', label: s.label, effect: s.effect, price: s.price, dir: s.direction, bar: s.bar }),
+  ),
+  { kind: 'fair', label: 'Fair asking price', effect: '', price: l.fair, dir: 'fair', bar: l.fairBar },
+];
+
+const bar = (b: Bar) => `--start: ${b.start}; --frac: ${b.frac}`;
+---
+
+<section class="dims" data-dimension aria-labelledby="dims-title">
+  <div class="head">
+    <h2 id="dims-title">From base price to fair price</h2>
+    <p class="intro">
+      The model starts from a base price, its typical estimate across the listings it learned from. Each factor below
+      is that factor’s share of the model’s estimate for this home, worked out with SHAP, a method for explaining a
+      model’s predictions, with related inputs grouped. Each one scales the running price, and the chain ends on the
+      fair asking price.
+    </p>
+  </div>
+
+  <div class="live" hidden>
+    <fieldset class="picker">
+      <legend>Pick a listing</legend>
+      <div class="options">
+        {
+          view.listings.map((l, i) => (
+            <label class="option">
+              <input type="radio" name="dims-listing" value={i} checked={i === 0} autocomplete="off" />
+              <span class="option-text">
+                <span class="city">{l.city}</span>
+                <span class="visually-hidden"> · </span>
+                <span class="locality">{l.locality}</span>
+                <span class="visually-hidden"> · </span>
+                <span class="size">{l.size.split(' · ').map((part, k) => (<>{k > 0 && ' · '}<span class="nw">{part}</span></>))}</span>
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="readout">
+      <p class="listing-name">{first.name}</p>
+      <p class="summary" data-field="summary">{first.summary}</p>
+      <ol class="chain" data-live-chain>
+        {
+          rows(first).map((r) => (
+            <li class={`row ${r.kind}`} data-dir={r.dir}>
+              <span class="label">{r.label}</span>
+              <span class="effect">
+                {r.kind === 'step' && (
+                  <svg class="dir-mark" data-shape={r.dir} viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M5 1.5 9 8.5H1Z" />
+                  </svg>
+                )}
+                <span class="effect-text">{r.effect}</span>
+              </span>
+              <span class="price">{r.price}</span>
+              <span class="bar" aria-hidden="true">
+                <span class="ghost" style={bar(r.bar)} />
+                <span class="seg" style={bar(r.bar)} />
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </div>
+
+  <ol class="fallback">
+    {
+      view.listings.map((l) => (
+        <li class="listing" data-name={l.name} data-summary={l.summary} data-announce={l.announcement}>
+          <h3>{l.name}</h3>
+          <p class="summary">{l.summary}</p>
+          <ol class="chain">
+            {rows(l).map((r) => (
+              <li class={`row ${r.kind}`} data-dir={r.dir} data-start={r.bar.start} data-frac={r.bar.frac}>
+                <span class="label">{r.label}</span>
+                <span class="effect">
+                  {r.kind === 'step' && (
+                    <svg class="dir-mark" data-shape={r.dir} viewBox="0 0 10 10" aria-hidden="true">
+                      <path d="M5 1.5 9 8.5H1Z" />
+                    </svg>
+                  )}
+                  <span class="effect-text">{r.effect}</span>
+                </span>
+                <span class="price">{r.price}</span>
+                <span class="bar" aria-hidden="true">
+                  <span class="ghost" style={bar(r.bar)} />
+                  <span class="seg" style={bar(r.bar)} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="notes">
+    <p>
+      Prices are {view.note}. The model estimates a fair <em>asking</em> price, not what a home would sell for. A
+      darker bar raises the price and an orange bar lowers it; the arrow and the sign say the same.
+    </p>
+    <p>Dataset: {view.data}.</p>
+  </div>
+
+  <Provenance
+    command={view.regenerate}
+    date={view.generated}
+    repo="yugvyas/priceXplain"
+    commit={COMMIT}
+    path="reports/portfolio/dimension_strings.json"
+  />
+</section>
+
+<script src="../../scripts/dimension-string.ts"></script>
+
+<style>
+  .dims {
+    padding: clamp(var(--space-4), 3vw, var(--space-6));
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  /* Hidden means hidden, whatever display a class sets. */
+  .dims [hidden] {
+    display: none !important;
+  }
+
+  h2 {
+    font-size: var(--text-lede);
+    font-weight: 650;
+    line-height: var(--leading-snug);
+    letter-spacing: -0.01em;
+  }
+
+  .intro {
+    max-width: 62ch;
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+  }
+
+  /* The picker: eight native radios, one card each. Arrow keys move between them. */
+  .picker {
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-size: var(--text-small);
+    line-height: var(--leading-snug);
+    cursor: pointer;
+  }
+
+  .option:has(:checked) {
+    border-color: var(--navy);
+    box-shadow: inset 0 0 0 1px var(--navy);
+  }
+
+  .option:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .option input {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--navy);
+  }
+
+  .option input:focus-visible {
+    outline: none;
+  }
+
+  .option-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .city,
+  .size {
+    color: var(--text-soft);
+  }
+
+  .locality {
+    font-weight: 600;
+  }
+
+  .nw {
+    white-space: nowrap;
+  }
+
+  .readout {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .listing-name,
+  .fallback h3 {
+    font-size: var(--text-lede);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+
+  .summary {
+    margin-top: var(--space-1);
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One row per price: label, effect, running price, then the bar on the listing's own scale. */
+  .chain {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'label effect price'
+      'bar bar bar';
+    align-items: baseline;
+    column-gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .label {
+    grid-area: label;
+  }
+
+  .effect {
+    grid-area: effect;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+
+  .price {
+    grid-area: price;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .base .label,
+  .fair .label,
+  .fair .price {
+    font-weight: 650;
+  }
+
+  .fair {
+    border-bottom: 0;
+  }
+
+  /* The arrow beside each effect: a triangle pointing the way the price moves. */
+  .dir-mark {
+    width: 0.65em;
+    height: 0.65em;
+    fill: var(--navy);
+  }
+
+  .dir-mark[data-shape='down'] {
+    transform: rotate(180deg);
+  }
+
+  .bar {
+    grid-area: bar;
+    position: relative;
+    height: 10px;
+    margin-top: var(--space-2);
+    overflow: hidden;
+  }
+
+  /* The dimension line the bars sit on. */
+  .bar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* Each piece is a full-width strip moved to its start and scaled to its share, so a change
+     animates transform only. The ghost carries the price the step starts from. */
+  .ghost,
+  .seg {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .ghost {
+    transform: scaleX(var(--start));
+    background: color-mix(in srgb, var(--navy) 12%, var(--surface));
+  }
+
+  .seg {
+    transform: translateX(calc(var(--start) * 100%)) scaleX(var(--frac));
+    background: var(--navy);
+  }
+
+  [data-dir='down'] .seg {
+    background: var(--orange);
+  }
+
+  [data-dir='base'] .seg {
+    background: color-mix(in srgb, var(--navy) 40%, var(--surface));
+  }
+
+  [data-dir='base'] .ghost,
+  [data-dir='fair'] .ghost {
+    display: none;
+  }
+
+  .fallback {
+    display: grid;
+    gap: var(--space-6);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 62ch;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .dims :global(.provenance) {
+    margin-top: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    .options {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .row {
+      grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) 5.5rem 7.5rem;
+      grid-template-areas: 'label bar effect price';
+      align-items: center;
+    }
+
+    .bar {
+      margin-top: 0;
+    }
+
+    .price {
+      min-width: 6.5em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ghost,
+    .seg {
+      transition: none;
+    }
+  }
+</style>

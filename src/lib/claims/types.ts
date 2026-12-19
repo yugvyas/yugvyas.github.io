@@ -1,4 +1,5 @@
-export type Format = 'pct0' | 'pct1' | 'dec2' | 'int' | 'intComma';
+/** pct0/pct1 take a fraction (0.248 → 24.8%); pts1 takes a value already in percent (15.3 → 15.3%). */
+export type Format = 'pct0' | 'pct1' | 'pts1' | 'dec2' | 'dec3' | 'int' | 'intComma';
 
 export const PROJECT_SLUGS = ['finrag-guard', 'veridyx', 'pricexplain', 'quantyx', 'withyou'] as const;
 export type ProjectSlug = (typeof PROJECT_SLUGS)[number];
