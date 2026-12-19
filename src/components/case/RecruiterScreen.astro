@@ -1,0 +1,251 @@
+---
+// Spec §7.3, top of a case study: what a recruiter needs in one desktop viewport. Title, one
+// line, links, problem, what I built, the honest result (registry claims), stack, dates and role,
+// then the project's interactive piece when it has one.
+import Arrow from '../Arrow.astro';
+import Claim from '../Claim.astro';
+import { getClaim } from '../../lib/claims/registry';
+import type { WorkData } from '../../lib/work/schema';
+
+interface Props {
+  data: WorkData;
+  /** This page's path, for the private-claim check. */
+  page: string;
+}
+
+const { data, page } = Astro.props;
+
+// The short label read with each result number. Every result claim needs one.
+const RESULT_LABELS: Record<string, string> = {
+  'finrag.recall.benchmark': 'of planted errors caught on a synthetic benchmark',
+  'finrag.recall.real': 'of real LLM hallucinations caught',
+  'veridyx.prauc.naive': 'PR-AUC on a random split',
+  'veridyx.prauc.grouped': 'PR-AUC on a leak-free split',
+  'pricexplain.deals.all': 'underpriced “deals” found',
+  'pricexplain.deals.credible': 'left after flagging likely data errors',
+  'quantyx.postings': 'unique job postings tracked',
+  'quantyx.companies': 'companies tracked',
+  'quantyx.days': 'days of history',
+};
+
+const results = data.resultClaims.map((id) => {
+  const label = RESULT_LABELS[id];
+  if (!label) throw new Error(`RecruiterScreen: no label for result claim ${id}`);
+  return { id, label, claim: getClaim(id) };
+});
+// Rendered here so a project without an interactive piece gets no empty box for one.
+const interactive = Astro.slots.has('interactive') ? (await Astro.slots.render('interactive')).trim() : '';
+---
+
+<section class="recruiter wrap" aria-labelledby="case-title">
+  <header class="intro">
+    <h1 id="case-title" transition:name={`title-${data.slug}`}>{data.title}</h1>
+    <p class="one-line">{data.oneLine}</p>
+    <nav class="case-links" aria-label="Project links">
+      {
+        data.links.code && (
+          <a class="btn btn-primary" href={data.links.code} rel="noopener">
+            Code
+            <Arrow />
+          </a>
+        )
+      }
+      {
+        data.links.demo && (
+          <a class="btn btn-ghost" href={data.links.demo} rel="noopener">
+            Demo
+            <Arrow />
+          </a>
+        )
+      }
+      <a class="btn btn-ghost" href="#write-up">Write-up<Arrow direction="down" /></a>
+    </nav>
+  </header>
+
+  <div class="summary">
+    <div class="facts">
+      <section aria-labelledby="problem-title">
+        <h2 id="problem-title" class="label">Problem</h2>
+        <p>{data.problem}</p>
+      </section>
+      <section aria-labelledby="built-title">
+        <h2 id="built-title" class="label">What I built</h2>
+        <p>{data.built}</p>
+      </section>
+    </div>
+
+    {
+      results.length > 0 && (
+        <section class="results" aria-labelledby="results-title">
+          <h2 id="results-title" class="label">Honest result</h2>
+          <ul>
+            {results.map(({ id, label, claim }) => (
+              <li>
+                <span
+                  class="result-value"
+                  data-count-up
+                  data-count-to={claim.value}
+                  data-count-format={claim.format}
+                >
+                  <Claim id={id} page={page} />
+                </span>
+                <span class="result-label">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+  <footer class="meta-row">
+    <ul class="stack" aria-label="Stack">
+      {data.stack.map((s) => <li>{s}</li>)}
+    </ul>
+    <p class="meta">
+      {data.dates} <span aria-hidden="true">·</span> {data.role}
+    </p>
+  </footer>
+
+  {
+    interactive && (
+      <div class="interactive">
+        <Fragment set:html={interactive} />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .recruiter {
+    padding-top: clamp(var(--space-6), 5vw, var(--space-8));
+  }
+
+  h1 {
+    width: fit-content;
+    font-size: var(--text-band);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .one-line {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-lede);
+    line-height: var(--leading-snug);
+  }
+
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .summary {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    margin-top: clamp(var(--space-6), 4vw, var(--space-7));
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+    align-content: start;
+  }
+
+  .facts p {
+    max-width: 52ch;
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+  }
+
+  .label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+
+  .results ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .results li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 16rem;
+  }
+
+  .result-value {
+    font-size: var(--text-name);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-label {
+    font-size: var(--text-small);
+    line-height: var(--leading-snug);
+    color: var(--text-soft);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack li {
+    padding: 0.2em 0.75em;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: var(--text-small);
+  }
+
+  .meta {
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .interactive {
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 48rem) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Wide: problem and build side by side, the result beside them. */
+  @media (min-width: 64rem) {
+    .summary {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .results ul {
+      flex-direction: column;
+    }
+  }
+</style>

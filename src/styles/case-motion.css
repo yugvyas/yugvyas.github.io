@@ -1,0 +1,9 @@
+/*
+ * Start state for the case-study result count (spec §10). Applies only while the head script's
+ * html[data-motion="case"] is set: motion allowed and this case study not yet played in this tab.
+ * src/scripts/case-motion.ts swaps each value to 0 and takes the attribute off; if it never runs,
+ * the head script takes it off after 3 s. Without the attribute the values are final from first paint.
+ */
+html[data-motion='case'] .results [data-count-up] {
+  opacity: 0;
+}

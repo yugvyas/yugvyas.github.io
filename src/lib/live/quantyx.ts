@@ -142,6 +142,9 @@ export function resetQuantyxLive(): void {
   memo = undefined;
 }
 
+/** The ids quantyxClaims registers, known before the build fetches anything. */
+export const QUANTYX_CLAIM_IDS = ['quantyx.postings', 'quantyx.companies', 'quantyx.days'] as const;
+
 export function quantyxClaims(live: QuantyxLive): Claim[] {
   const source = (key: string): PublicSource => ({
     kind: 'json',

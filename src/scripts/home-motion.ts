@@ -6,7 +6,7 @@
 // element gets a WAAPI animation from its start state with fill: 'backwards' (it holds that
 // state through its delay), then the attribute comes off. Finished animations drop away and
 // the plain CSS, the final page, shows. No inline styles are left behind.
-import { EASE_OUT, countDown, onceVisible, preset, restore } from './motion';
+import { EASE_OUT, countDown, keepName, onceVisible, preset, restore } from './motion';
 import { formatValue } from '../lib/claims/format';
 import type { Format } from '../lib/claims/types';
 
@@ -70,26 +70,6 @@ function sequence(signal: AbortSignal) {
         }, delay),
       );
     },
-  };
-}
-
-/**
- * While a number counts, screen readers get its final value, not "was 91%, now 87%".
- * A link (the claim's source) is named by aria-label; anything else is hidden and a
- * visually hidden copy of the final text stands in. Returns the undo.
- */
-function keepName(el: HTMLElement): () => void {
-  const text = el.textContent ?? '';
-  if (el instanceof HTMLAnchorElement) {
-    el.setAttribute('aria-label', text);
-    return () => el.removeAttribute('aria-label');
-  }
-  const stand = Object.assign(document.createElement('span'), { className: 'visually-hidden', textContent: text });
-  el.setAttribute('aria-hidden', 'true');
-  el.after(stand);
-  return () => {
-    el.removeAttribute('aria-hidden');
-    stand.remove();
   };
 }
 

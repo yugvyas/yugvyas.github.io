@@ -1,0 +1,32 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { render } from 'astro:content';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Claim from '../../components/Claim.astro';
+import Plain from '../../components/Plain.astro';
+import { getWork, type WorkEntry } from '../../lib/work/entries';
+import { registerQuantyxClaims } from '../../lib/live/quantyx';
+import type { ProjectSlug } from '../../lib/claims/types';
+
+export async function getStaticPaths() {
+  return (await getWork()).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+interface Props {
+  entry: WorkEntry;
+}
+
+const { entry } = Astro.props;
+// quantyx's results are live claims, fetched once per build (last-good on failure).
+await registerQuantyxClaims();
+const { Content } = await render(entry);
+
+// Each project's interactive piece (Tasks 13-16). A project without one renders none.
+const INTERACTIVE: Partial<Record<ProjectSlug, AstroComponentFactory>> = {};
+const Interactive = INTERACTIVE[entry.data.slug];
+---
+
+<CaseStudy data={entry.data}>
+  {Interactive && <Interactive slot="interactive" />}
+  <Content components={{ Claim, Plain }} />
+</CaseStudy>

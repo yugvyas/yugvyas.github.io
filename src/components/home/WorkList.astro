@@ -1,8 +1,11 @@
 ---
 // Spec §7.2 item 5. Each row: name (links to the case study), one line, tags and an
 // honest result that reuses a registry claim. quantyx's result is its live badge.
+// Names, lines and tags come from the work collection (src/content/work).
 import Claim from '../Claim.astro';
 import { badgeState, type QuantyxLive } from '../../lib/live/quantyx';
+import { getWork } from '../../lib/work/entries';
+import type { ProjectSlug } from '../../lib/claims/types';
 
 interface Props {
   live: QuantyxLive;
@@ -12,36 +15,27 @@ const { live } = Astro.props;
 // Decided at build time; the daily rebuild keeps it current.
 const badge = badgeState(live, new Date());
 
-const projects = [
-  {
-    name: 'FinRAG-Guard',
-    slug: 'finrag-guard',
-    desc: 'Answers questions about SEC 10-K filings with a source after every sentence, then fact-checks its own answer claim by claim.',
-    tags: ['RAG', 'LLM evaluation', 'Hybrid retrieval'],
-    result: { id: 'finrag.recall.real', label: 'of real hallucinations caught' },
-  },
-  {
-    name: 'Veridyx',
-    slug: 'veridyx',
-    desc: 'A fake-job-posting detector that measures why published scores look too good, and keeps the model that survives a leak-free test.',
-    tags: ['LightGBM', 'Leakage checks', 'Streamlit'],
-    result: { id: 'veridyx.prauc.grouped', label: 'PR-AUC on a leak-free split' },
-  },
-  {
-    name: 'PriceXplain',
-    slug: 'pricexplain',
-    desc: 'A fair-asking-price engine for Indian home listings that breaks every price down factor by factor.',
-    tags: ['XGBoost', 'SHAP', 'Streamlit'],
-    result: { id: 'pricexplain.deals.credible', label: 'deals that survive data-error checks' },
-  },
-  {
-    name: 'quantyx',
-    slug: 'quantyx',
-    desc: 'A pipeline that measures the Indian data and AI job market every morning, and refuses to publish when its own data tests fail.',
-    tags: ['dbt', 'DuckDB', 'GitHub Actions'],
-    result: undefined,
-  },
-];
+// The one result each row shows on the home page. quantyx shows its live badge instead.
+const ROW_RESULT: Partial<Record<ProjectSlug, { id: string; label: string }>> = {
+  'finrag-guard': { id: 'finrag.recall.real', label: 'of real hallucinations caught' },
+  veridyx: { id: 'veridyx.prauc.grouped', label: 'PR-AUC on a leak-free split' },
+  pricexplain: { id: 'pricexplain.deals.credible', label: 'deals that survive data-error checks' },
+};
+
+const work = await getWork();
+const projects = work
+  .filter((e) => !e.data.alsoBuilt)
+  .map(({ data }) => ({
+    name: data.title,
+    slug: data.slug,
+    desc: data.oneLine,
+    tags: data.tags,
+    result: ROW_RESULT[data.slug],
+  }));
+const also = work.find((e) => e.data.alsoBuilt)?.data;
+if (!also) throw new Error('WorkList: no "Also built" project in the work collection');
+// "WithYou, an Android safety app ...": the one line continues the sentence.
+const alsoLine = also.oneLine.charAt(0).toLowerCase() + also.oneLine.slice(1);
 ---
 
 <section id="work" class="work wrap" aria-labelledby="work-title">
@@ -52,7 +46,7 @@ const projects = [
         <li class="work-row">
           <h3 class="name">
             <a href={`/work/${p.slug}`}>
-              <span class="name-text">{p.name}</span>
+              <span class="name-text" transition:name={`title-${p.slug}`}>{p.name}</span>
             </a>
           </h3>
           <p class="desc">{p.desc}</p>
@@ -91,8 +85,7 @@ const projects = [
   </ul>
 
   <p class="also-built">
-    <span class="also-label">Also built:</span>{' '}<a href="/work/withyou">WithYou</a>, an Android safety app for women in India that I built on my own with Kotlin,
-    Node.js and Postgres. It is in private beta.
+    <span class="also-label">Also built:</span>{' '}<a href={`/work/${also.slug}`}>{also.title}</a>, {alsoLine}
   </p>
 </section>
 

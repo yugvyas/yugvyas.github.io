@@ -1,0 +1,36 @@
+---
+// Where an interactive piece's data came from: the command that exported it, when, and the
+// commit, which links to the exported file at that commit.
+import { provenance } from '../../lib/provenance';
+
+interface Props {
+  command: string;
+  date: string;
+  /** Full 40-character SHA. */
+  commit: string;
+  /** "owner/name" on GitHub. */
+  repo: string;
+  /** Path of the exported file in that repo. */
+  path: string;
+}
+
+const { command, date, commit, repo, path } = Astro.props;
+const { short, href } = provenance({ repo, commit, path });
+---
+
+<p class="provenance">
+  Data: <code>{command}</code> <span aria-hidden="true">·</span> {date} <span aria-hidden="true">·</span>
+  commit <a href={href} rel="noopener"><code>{short}</code></a>
+</p>
+
+<style>
+  .provenance {
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+</style>

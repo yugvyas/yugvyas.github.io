@@ -1,6 +1,7 @@
 export type Format = 'pct0' | 'dec2' | 'int' | 'intComma';
 
-export type ProjectSlug = 'finrag-guard' | 'veridyx' | 'pricexplain' | 'quantyx' | 'withyou';
+export const PROJECT_SLUGS = ['finrag-guard', 'veridyx', 'pricexplain', 'quantyx', 'withyou'] as const;
+export type ProjectSlug = (typeof PROJECT_SLUGS)[number];
 
 export interface PublicSource {
   kind: 'json' | 'lines';

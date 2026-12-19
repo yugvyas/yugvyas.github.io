@@ -30,6 +30,26 @@ export function restore(el: Node): void {
 }
 
 /**
+ * While a number counts, screen readers get its final value, not "was 91%, now 87%".
+ * A link (the claim's source) is named by aria-label; anything else is hidden and a
+ * visually hidden copy of the final text stands in. Returns the undo.
+ */
+export function keepName(el: HTMLElement): () => void {
+  const text = el.textContent ?? '';
+  if (el instanceof HTMLAnchorElement) {
+    el.setAttribute('aria-label', text);
+    return () => el.removeAttribute('aria-label');
+  }
+  const stand = Object.assign(document.createElement('span'), { className: 'visually-hidden', textContent: text });
+  el.setAttribute('aria-hidden', 'true');
+  el.after(stand);
+  return () => {
+    el.removeAttribute('aria-hidden');
+    stand.remove();
+  };
+}
+
+/**
  * Counts `el` from `from` to `to` over `ms` (ease-out-quart), each frame formatted by `fmt`.
  * Ends on the element's original text, never on a computed one. Progress is measured in time
  * from `startedAt` (performance.now() clock), not in frames: a background tab gets no frames,
