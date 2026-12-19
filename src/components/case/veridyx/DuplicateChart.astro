@@ -1,0 +1,163 @@
+---
+// Veridyx's duplicate_leakage figure, redrawn in the site's tokens from the committed
+// reports/duplicate_leakage.json (copied verbatim). Horizontal bars from zero, one series, values
+// labelled in text.
+import data from '../../../data/projects/veridyx/duplicate_leakage.json';
+import { formatValue } from '../../../lib/claims/format';
+import Provenance from '../Provenance.astro';
+
+const MAX = 0.6;
+const GRID = [0, 0.2, 0.4, 0.6];
+if (data.labels.length !== data.values.length) throw new Error('duplicate_leakage.json: labels and values differ');
+const rows = data.labels.map((label, i) => {
+  const value = data.values[i];
+  if (!(value >= 0 && value <= MAX)) throw new Error(`duplicate_leakage.json: ${label} ${value} is off the axis`);
+  return { label, value, display: formatValue(value, 'pct1') };
+});
+const pct = (x: number) => formatValue(x, 'pct0');
+const fraud = rows.find((r) => r.label === 'Fraudulent');
+const legit = rows.find((r) => r.label === 'Legitimate');
+if (!fraud || !legit) throw new Error('duplicate_leakage.json: expected Fraudulent and Legitimate rows');
+const alt =
+  `Bar chart. Fake postings have a near-copy in the dataset more often than real ones: ` +
+  rows.map((r) => `${r.label.toLowerCase()} ${r.display}`).join(', ') +
+  '.';
+---
+
+<figure class="chart">
+  <div class="plot" role="img" aria-label={alt}>
+    {
+      rows.map((r) => (
+        <div class="row" data-highlight={r === fraud ? '' : undefined}>
+          <span class="label">{r.label}</span>
+          <span class="track">
+            {GRID.map((g) => (
+              <span class="grid" style={`--at: ${g / MAX}`} />
+            ))}
+            <span class="fill" style={`--v: ${r.value / MAX}`} title={`${r.label}: ${r.display}`} />
+          </span>
+          <span class="value">{r.display}</span>
+        </div>
+      ))
+    }
+    <div class="row axis" aria-hidden="true">
+      <span />
+      <span class="track">
+        {
+          GRID.map((g) => (
+            <span class="tick" style={`--at: ${g / MAX}`}>
+              {pct(g)}
+            </span>
+          ))
+        }
+      </span>
+      <span />
+    </div>
+  </div>
+  <figcaption>
+    <p>
+      Share of postings that have a near-copy elsewhere in the dataset. Fake postings are copied more often, so a
+      random split leaks most where it matters.
+    </p>
+    <Provenance
+      description="reports/duplicate_leakage.json as committed"
+      date="2026-08-06"
+      repo="yugvyas/veridyx"
+      commit="ca92da825ba556075fd2ac273a5b0257e3bbe1e9"
+      path="reports/duplicate_leakage.json"
+    />
+  </figcaption>
+</figure>
+
+<style>
+  .chart {
+    margin: var(--space-5) 0 0;
+  }
+
+  .plot {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+  }
+
+  .value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .row[data-highlight] .label,
+  .row[data-highlight] .value {
+    font-weight: 650;
+  }
+
+  .track {
+    position: relative;
+    height: 1.25rem;
+  }
+
+  .grid {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    left: calc(var(--at) * 100%);
+    width: 1px;
+    background: var(--rule);
+  }
+
+  /* From zero, a 4px rounded end at the value. Drawn once, static. */
+  .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(var(--v) * 100%);
+    border-radius: 0 4px 4px 0;
+    background: var(--navy);
+  }
+
+  .axis .track {
+    height: 1rem;
+  }
+
+  .tick {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    transform: translateX(-50%);
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tick:first-child {
+    transform: none;
+  }
+
+  .tick:last-child {
+    transform: translateX(-100%);
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  figcaption p {
+    margin: 0;
+  }
+
+  figcaption :global(.provenance) {
+    margin-top: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+</style>

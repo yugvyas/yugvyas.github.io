@@ -1,0 +1,282 @@
+---
+// Veridyx's leakage_inflation figure, redrawn in the site's tokens from the committed
+// reports/leakage_inflation.json (copied verbatim). A dot plot: for each model and feature set,
+// PR-AUC on the leak-free split (navy) and on a random split (orange), joined by a line; the gap
+// is written at the end of each row. Only the deployed model's two values are labelled on the plot.
+import data from '../../../data/projects/veridyx/leakage_inflation.json';
+import { formatValue } from '../../../lib/claims/format';
+import Provenance from '../Provenance.astro';
+
+const LO = 0.7;
+const HI = 0.95;
+const GRID = [0.7, 0.8, 0.9];
+const MODELS: Record<string, string> = { lightgbm: 'LightGBM', 'tfidf-lr': 'TF-IDF + LR' };
+const REGIMES: Record<string, string> = { full: 'all columns', portable: 'portable' };
+const at = (x: number) => {
+  if (!(x >= LO && x <= HI)) throw new Error(`leakage_inflation.json: ${x} is off the axis`);
+  return (x - LO) / (HI - LO);
+};
+const dec2 = (x: number) => formatValue(x, 'dec2');
+
+const rows = data.rows.map((r) => {
+  const model = MODELS[r.model];
+  const regime = REGIMES[r.regime];
+  if (!model || !regime) throw new Error(`leakage_inflation.json: unknown row ${r.model}/${r.regime}`);
+  if (!(r.naive_pr_auc > r.grouped_pr_auc)) throw new Error(`${r.model}/${r.regime}: the random split is not the higher`);
+  return {
+    name: `${model}, ${regime}`,
+    deployed: r.model === 'lightgbm' && r.regime === 'portable',
+    grouped: r.grouped_pr_auc,
+    naive: r.naive_pr_auc,
+    lo: at(r.grouped_pr_auc),
+    hi: at(r.naive_pr_auc),
+    gap: `+${dec2(r.naive_pr_auc - r.grouped_pr_auc)}`,
+  };
+});
+if (rows.filter((r) => r.deployed).length !== 1) throw new Error('leakage_inflation.json: no single deployed row');
+
+const alt =
+  'Dot plot of PR-AUC. Every model scores higher on a random split than on the leak-free split: ' +
+  rows.map((r) => `${r.name}, ${dec2(r.grouped)} leak-free and ${dec2(r.naive)} random`).join('; ') +
+  '.';
+---
+
+<figure class="chart">
+  <ul class="legend" aria-hidden="true">
+    <li><span class="dot grouped"></span>Leak-free split</li>
+    <li><span class="dot naive"></span>Random split</li>
+  </ul>
+  <div class="plot" role="img" aria-label={alt}>
+    {
+      rows.map((r) => (
+        <div class="row" data-deployed={r.deployed ? '' : undefined}>
+          <span class="label">
+            {r.name}
+            {r.deployed && <span class="tag">, deployed</span>}
+          </span>
+          <span class="track">
+            {GRID.map((g) => (
+              <span class="grid" style={`--at: ${at(g)}`} />
+            ))}
+            <span class="span" style={`--lo: ${r.lo}; --hi: ${r.hi}`} />
+            <span class="dot grouped" style={`--at: ${r.lo}`} title={`${r.name}, leak-free split: ${dec2(r.grouped)}`} />
+            <span class="dot naive" style={`--at: ${r.hi}`} title={`${r.name}, random split: ${dec2(r.naive)}`} />
+            {r.deployed && (
+              <>
+                <span class="val lo" style={`--at: ${r.lo}`}>
+                  {dec2(r.grouped)}
+                </span>
+                <span class="val hi" style={`--at: ${r.hi}`}>
+                  {dec2(r.naive)}
+                </span>
+              </>
+            )}
+          </span>
+          <span class="gap">{r.gap}</span>
+        </div>
+      ))
+    }
+    <div class="row axis" aria-hidden="true">
+      <span />
+      <span class="track">
+        {
+          GRID.map((g) => (
+            <span class="tick" style={`--at: ${at(g)}`}>
+              {dec2(g)}
+            </span>
+          ))
+        }
+      </span>
+      <span />
+    </div>
+  </div>
+  <figcaption>
+    <p>
+      PR-AUC on the test postings. Every model scores higher when near-copies can sit on both sides of a random split.
+      The number at the end of each row is how much higher.
+    </p>
+    <Provenance
+      description="reports/leakage_inflation.json as committed"
+      date="2026-08-06"
+      repo="yugvyas/veridyx"
+      commit="ca92da825ba556075fd2ac273a5b0257e3bbe1e9"
+      path="reports/leakage_inflation.json"
+    />
+  </figcaption>
+</figure>
+
+<style>
+  .chart {
+    margin: var(--space-5) 0 0;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .legend .dot {
+    position: static;
+    transform: none;
+  }
+
+  .plot {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Narrow: the name above its line. Wide: name, line and gap in one row. */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3rem;
+    grid-template-areas:
+      'label label'
+      'track gap';
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--text-small);
+  }
+
+  .label {
+    grid-area: label;
+  }
+
+  .row[data-deployed] .label {
+    font-weight: 650;
+  }
+
+  .track {
+    grid-area: track;
+    position: relative;
+    height: 1.5rem;
+    /* Room for half an axis label beyond either end. */
+    margin-inline: 1.25rem;
+  }
+
+  .gap {
+    grid-area: gap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .grid {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    left: calc(var(--at) * 100%);
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .span {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--lo) * 100%);
+    width: calc((var(--hi) - var(--lo)) * 100%);
+    height: 2px;
+    margin-top: -1px;
+    background: var(--ink-soft);
+  }
+
+  /* 10px markers with a 2px paper ring where they meet the line. */
+  .dot {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at) * 100%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface);
+    transform: translate(-50%, -50%);
+  }
+
+  .dot.grouped {
+    background: var(--navy);
+  }
+
+  .dot.naive {
+    background: var(--orange);
+  }
+
+  .val {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--at) * 100%);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .val.lo {
+    transform: translate(calc(-100% - 10px), -50%);
+  }
+
+  .val.hi {
+    transform: translate(10px, -50%);
+  }
+
+  .axis .track {
+    height: 1rem;
+  }
+
+  .axis {
+    grid-template-areas: 'track gap';
+  }
+
+  .axis > span:first-child {
+    display: none;
+  }
+
+  .tick {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    transform: translateX(-50%);
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  figcaption p {
+    margin: 0;
+  }
+
+  figcaption :global(.provenance) {
+    margin-top: var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 40rem) {
+    .row {
+      grid-template-columns: 11rem minmax(0, 1fr) 3rem;
+      grid-template-areas: 'label track gap';
+    }
+
+    .axis {
+      grid-template-areas: 'label track gap';
+    }
+
+    .axis > span:first-child {
+      display: block;
+    }
+  }
+</style>

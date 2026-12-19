@@ -24,6 +24,8 @@ const SECTIONS = [
 ];
 
 const FINRAG_RESULTS = ['91%', '76%'];
+// The leakage pair, then the deployed model: caught, false alarms, precision.
+const VERIDYX_RESULTS = ['0.84', '0.77', '33', '0', '100%'];
 const PINNED_BLOB = /^https:\/\/github\.com\/yugvyas\/[^/]+\/blob\/[0-9a-f]{40}\//;
 const squash = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -305,12 +307,14 @@ test.describe('page transitions', () => {
     expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
     await expect.poll(() => page.evaluate(() => window.__case.vt)).toContain('::view-transition-group(title-veridyx)');
     // The count plays on a client-router visit too, and lands on the final text.
-    await expect(page.locator('.results [data-count-up] .claim')).toHaveText(['0.84', '0.77'], { timeout: 3000 });
+    await expect(page.locator('.results [data-count-up] .claim')).toHaveText(VERIDYX_RESULTS, { timeout: 3000 });
     const rec = await page.evaluate(() => window.__case);
     expect(rec.motions).toEqual(['case']);
     // No flash of the final values before the count: hidden, or already showing the start value.
-    expect(rec.atSwap).toHaveLength(2);
-    for (const v of rec.atSwap) expect(v.opacity === '0' || v.text === '0.00', JSON.stringify(v)).toBe(true);
+    expect(rec.atSwap).toHaveLength(VERIDYX_RESULTS.length);
+    for (const v of rec.atSwap) {
+      expect(v.opacity === '0' || ['0.00', '0', '0%'].includes(v.text), JSON.stringify(v)).toBe(true);
+    }
   });
 
   test('with reduced motion the navigation completes with no view-transition animation', async ({ browser }) => {
@@ -324,7 +328,7 @@ test.describe('page transitions', () => {
     const rec = await page.evaluate(() => window.__case);
     expect(rec.vt).toEqual([]);
     expect(rec.motions).toEqual([]);
-    expect(await resultTexts(page)).toEqual(['0.84', '0.77']);
+    expect(await resultTexts(page)).toEqual(VERIDYX_RESULTS);
     await page.close();
   });
 });

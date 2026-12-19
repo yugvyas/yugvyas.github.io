@@ -1,0 +1,487 @@
+---
+// Spec §7.4, Veridyx's interactive: the review desk. A slider over the threshold study's desk
+// sizes (reports/threshold_capacity.json, capacity_sweep) plus its minimum-expected-cost point,
+// showing what each cut-off flags, catches and misses on the test fold. Everything shown comes
+// from that file and the deployed model's manifest (artifacts/deployment.json), both copied
+// verbatim and linked at their pinned commit.
+//
+// Without JavaScript the same seven rows are a table (.fallback). The script replaces it with the
+// slider and copies each stop's figures from the table's rows, so the two never disagree.
+import study from '../../data/projects/veridyx/threshold_capacity.json';
+import deployment from '../../data/projects/veridyx/deployment.json';
+import { deskView, DEPLOYED_NOTE, type Deployment, type DeskStop, type ThresholdStudy } from '../../lib/veridyx/desk';
+import { formatValue } from '../../lib/claims/format';
+import Provenance from '../case/Provenance.astro';
+
+const view = deskView(study as ThresholdStudy, deployment as Deployment);
+const COMMIT = 'ca92da825ba556075fd2ac273a5b0257e3bbe1e9';
+const RANGE_ID = 'desk-range';
+const last = view.stops.length - 1;
+const start = view.stops[view.defaultIndex];
+const minCost = view.stops[last];
+const n = (x: number) => formatValue(x, 'intComma');
+
+const FIELDS = [
+  { key: 'flagged', label: 'Flagged', value: (s: DeskStop) => n(s.flagged) },
+  { key: 'caught', label: 'Caught', value: (s: DeskStop) => n(s.caught) },
+  { key: 'missed', label: 'Missed', value: (s: DeskStop) => n(s.missed) },
+  { key: 'falseAlarms', label: 'False alarms', value: (s: DeskStop) => n(s.falseAlarms) },
+  { key: 'precision', label: 'Precision', value: (s: DeskStop) => s.precisionDisplay },
+  { key: 'recall', label: 'Recall', value: (s: DeskStop) => s.recallDisplay },
+] as const;
+
+// The bar: every fake in the test fold plus the legitimate postings flagged by mistake.
+const SEGMENTS = [
+  { key: 'caught', label: 'Caught' },
+  { key: 'missed', label: 'Missed' },
+  { key: 'falseAlarms', label: 'False alarms' },
+] as const;
+const fractions = (s: DeskStop) => {
+  const total = s.caught + s.missed + s.falseAlarms;
+  return { caught: s.caught / total, missed: s.missed / total, falseAlarms: s.falseAlarms / total };
+};
+const segStyle = (s: DeskStop, key: (typeof SEGMENTS)[number]['key']) => {
+  const f = fractions(s);
+  const startAt = key === 'caught' ? 0 : key === 'missed' ? f.caught : f.caught + f.missed;
+  return `--start: ${startAt}; --frac: ${f[key]}`;
+};
+---
+
+<section class="desk" data-desk aria-labelledby="desk-title">
+  <div class="head">
+    <h2 id="desk-title">Size the review desk</h2>
+    <p class="intro">
+      A score flags nothing until someone picks a cut-off. Veridyx picks it by how many postings a reviewer can check
+      in a day. Each desk size below shows what the model would flag among the {n(view.nTest)} test postings, {
+        n(view.nFraud)
+      } of them fake.
+    </p>
+  </div>
+
+  <div class="live" hidden>
+    <div class="control">
+      <label class="range-label" for={RANGE_ID}>Reviews a day</label>
+      <input
+        id={RANGE_ID}
+        type="range"
+        min="0"
+        max={last}
+        step="1"
+        value={view.defaultIndex}
+        aria-valuetext={start.valueText}
+        autocomplete="off"
+      />
+      <ol class="ticks" aria-hidden="true">
+        {
+          view.stops.map((s, i) => (
+            <li style={`--i: ${i}; --n: ${last}`} class:list={{ deployed: s.deployed, current: i === view.defaultIndex }}>
+              {s.tick}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="readout">
+      <p class="stop">
+        <span class="stop-name">{start.label}</span><span class="deployed-note" hidden={!start.deployed}
+          >: {DEPLOYED_NOTE}</span
+        >
+      </p>
+      <dl class="figures">
+        {
+          FIELDS.map((f) => (
+            <div>
+              <dt class="data-label">{f.label}</dt>
+              <dd data-field={f.key}>{f.value(start)}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="bar" aria-hidden="true">
+        {SEGMENTS.map((g) => <span class="seg" data-seg={g.key} style={segStyle(start, g.key)} />)}
+      </div>
+      <ul class="legend">
+        {
+          SEGMENTS.map((g) => (
+            <li>
+              <span class="swatch" data-seg={g.key} aria-hidden="true" />
+              {g.label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </div>
+
+  <div class="fallback">
+    <table>
+      <caption class="visually-hidden">What each desk size flags on the test fold</caption>
+      <thead>
+        <tr>
+          <th scope="col">Desk</th>
+          {FIELDS.map((f) => <th scope="col">{f.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          view.stops.map((s) => {
+            const f = fractions(s);
+            return (
+              <tr
+                data-label={s.label}
+                data-deployed={String(s.deployed)}
+                data-valuetext={s.valueText}
+                data-announce={s.announcement}
+                data-caught={f.caught}
+                data-missed={f.missed}
+                data-false-alarms={f.falseAlarms}
+              >
+                <th scope="row">
+                  {s.label}
+                  {s.deployed && <span class="row-note">, the deployed rule</span>}
+                </th>
+                {FIELDS.map((field) => (
+                  <td data-col={field.key}>{field.value(s)}</td>
+                ))}
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    <p>
+      At {start.label} the study flags only {n(start.flagged)}, because the next postings in line share one score, and
+      flagging all of them would overfill the desk.
+    </p>
+    <p>
+      The last stop is the cut-off with the lowest expected cost if a missed fake costs {n(view.costRatio)} times a false
+      alarm. It flags {n(minCost.flagged)} postings at {minCost.precisionDisplay} precision, far more than any desk could
+      check.
+    </p>
+    <p>
+      The slider replays Veridyx’s threshold study, which picks each cut-off on the test postings themselves. The
+      deployed model picked its cut-off on a separate validation set before it was measured on the same test postings.
+      That cut-off came out slightly higher, so at {n(view.deployed.capacity)} a day the deployed model catches {
+        n(view.deployed.caught)
+      }, not {n(view.studyAtDeployed.caught)}, with {n(view.deployed.falseAlarms)} false alarms. The results on this page
+      use the deployed model’s numbers.
+    </p>
+  </div>
+
+  <Provenance
+    description="reports/threshold_capacity.json as committed"
+    date="2026-08-06"
+    repo="yugvyas/veridyx"
+    commit={COMMIT}
+    path="reports/threshold_capacity.json"
+  />
+</section>
+
+<script src="../../scripts/review-desk.ts"></script>
+
+<style>
+  .desk {
+    --thumb: 1.375rem;
+    padding: clamp(var(--space-4), 3vw, var(--space-6));
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  /* Hidden means hidden, whatever display a class sets. */
+  .desk [hidden] {
+    display: none !important;
+  }
+
+  h2 {
+    font-size: var(--text-lede);
+    font-weight: 650;
+    line-height: var(--leading-snug);
+    letter-spacing: -0.01em;
+  }
+
+  .intro {
+    max-width: 62ch;
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+  }
+
+  .control {
+    margin-top: var(--space-5);
+  }
+
+  .range-label {
+    display: block;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  /* A native range, restyled: a hairline track and a navy thumb with a paper ring. */
+  input[type='range'] {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: var(--space-1) 0 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hairline);
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hairline);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((4px - var(--thumb)) / 2);
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--navy);
+    box-shadow: 0 0 0 1px var(--navy);
+    appearance: none;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--navy);
+    box-shadow: 0 0 0 1px var(--navy);
+  }
+
+  input[type='range']:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+
+  /* Tick labels sit under each stop: the thumb's centre runs from half a thumb in at either end. */
+  .ticks {
+    position: relative;
+    height: 1.25rem;
+    margin: 0 calc(var(--thumb) / 2);
+    padding: 0;
+    list-style: none;
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ticks li {
+    position: absolute;
+    top: 0;
+    left: calc(var(--i) / var(--n) * 100%);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .ticks li:first-child {
+    transform: translateX(calc(var(--thumb) / -2));
+  }
+
+  .ticks li:last-child {
+    transform: translateX(calc(-100% + var(--thumb) / 2));
+  }
+
+  .ticks li.current {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* The deployed desk size: an orange dot under its tick (a mark, never text on paper). */
+  .ticks li.deployed::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .readout {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .stop {
+    font-size: var(--text-lede);
+    font-weight: 600;
+    line-height: var(--leading-snug);
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin: var(--space-4) 0 0;
+  }
+
+  /* Values share a baseline even when a label wraps. */
+  .figures > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .figures dt {
+    color: var(--text-soft);
+  }
+
+  .figures dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-title);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Caught, missed and false alarms as shares of one bar. Each segment is a full-width strip,
+     moved to its start and scaled to its share, so a change animates transform only. */
+  .bar {
+    position: relative;
+    height: 12px;
+    margin-top: var(--space-5);
+    border-radius: 3px;
+    background: var(--hairline);
+    overflow: hidden;
+  }
+
+  .seg {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--start) * 100%)) scaleX(var(--frac));
+    transform-origin: left center;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  [data-seg='caught'] {
+    background: var(--navy);
+  }
+
+  [data-seg='missed'] {
+    background: color-mix(in srgb, var(--navy) 30%, var(--surface));
+  }
+
+  [data-seg='falseAlarms'] {
+    background: var(--orange);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+  }
+
+  .fallback {
+    margin-top: var(--space-5);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th[scope='row'],
+  thead th:first-child {
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  th[scope='row'] {
+    font-weight: 600;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 62ch;
+    margin-top: var(--space-5);
+    font-size: var(--text-small);
+    color: var(--text-soft);
+  }
+
+  .desk :global(.provenance) {
+    margin-top: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    .figures {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* On a phone the last tick drops a line, clear of its neighbour. */
+  @media (max-width: 30rem) {
+    .ticks {
+      height: 2.5rem;
+    }
+
+    .ticks li:last-child {
+      top: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg {
+      transition: none;
+    }
+  }
+</style>

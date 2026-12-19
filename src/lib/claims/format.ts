@@ -16,6 +16,8 @@ export function formatValue(value: number, format: Format): string {
   switch (format) {
     case 'pct0':
       return `${roundHalfAway(value * 100, 0)}%`;
+    case 'pct1':
+      return `${roundHalfAway(value * 100, 1).toFixed(1)}%`;
     case 'dec2':
       return roundHalfAway(value, 2).toFixed(2);
     case 'int':

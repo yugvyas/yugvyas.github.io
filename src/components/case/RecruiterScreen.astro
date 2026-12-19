@@ -21,6 +21,9 @@ const RESULT_LABELS: Record<string, string> = {
   'finrag.recall.real': 'of real LLM hallucinations caught',
   'veridyx.prauc.naive': 'PR-AUC on a random split',
   'veridyx.prauc.grouped': 'PR-AUC on a leak-free split',
+  'veridyx.deployed.caught': 'fake test postings caught by the deployed model; it misses most',
+  'veridyx.deployed.false_alarms': 'false alarms: legitimate postings it flagged',
+  'veridyx.deployed.precision': 'precision: every posting it flagged was fake',
   'pricexplain.deals.all': 'underpriced “deals” found',
   'pricexplain.deals.credible': 'left after flagging likely data errors',
   'quantyx.postings': 'unique job postings tracked',
@@ -76,7 +79,7 @@ const interactive = Astro.slots.has('interactive') ? (await Astro.slots.render('
 
     {
       results.length > 0 && (
-        <section class="results" aria-labelledby="results-title">
+        <section class:list={["results", { many: results.length > 3 }]} aria-labelledby="results-title">
           <h2 id="results-title" class="label">Honest result</h2>
           <ul>
             {results.map(({ id, label, claim }) => (
@@ -246,6 +249,12 @@ const interactive = Astro.slots.has('interactive') ? (await Astro.slots.render('
 
     .results ul {
       flex-direction: column;
+    }
+
+    /* More than three results: two columns, so the screen stays about one viewport tall. */
+    .results.many ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

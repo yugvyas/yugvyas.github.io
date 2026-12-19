@@ -10,38 +10,86 @@ links:
   code: https://github.com/yugvyas/veridyx
 dates: Aug–Dec 2026
 role: Solo project
-resultClaims: [veridyx.prauc.naive, veridyx.prauc.grouped]
+resultClaims: [veridyx.prauc.naive, veridyx.prauc.grouped, veridyx.deployed.caught, veridyx.deployed.false_alarms, veridyx.deployed.precision]
 stack: [Python, LightGBM, scikit-learn, pandas, Streamlit]
 ---
 
+import DuplicateChart from '../../components/case/veridyx/DuplicateChart.astro';
+import LeakageChart from '../../components/case/veridyx/LeakageChart.astro';
+
 ## Question
 
-Write-up coming soon.
+Fake job ads are used to take "registration fees" and steal documents. Detectors trained on the standard public dataset report scores close to perfect. I wanted to know what that score is made of, and how much of it is left once a model has to work on postings a real job board would give it.
 
 ## Data
 
-Write-up coming soon.
+- **The dataset.** EMSCAD has <Claim id="veridyx.data.postings" page="/work/veridyx" /> job postings from <Plain>2012</Plain> to <Plain>2014</Plain>, mostly from the US. <Claim id="veridyx.data.fraudulent" page="/work/veridyx" /> of them are fake. With so few fakes, accuracy means nothing: a model that calls every posting real is almost always right and catches no fakes at all. So I never report accuracy. I report PR-AUC, which measures how well the model ranks the rare fakes above the real postings (1 is perfect), plus precision and recall.
+- **Near-copies.** Scam campaigns post the same ad many times with small edits, such as a different city or company name. I wrote near-duplicate detection from scratch in NumPy, using MinHash and locality-sensitive hashing, and confirmed every candidate pair by exact Jaccard similarity of at least <Claim id="veridyx.dup.jaccard" page="/work/veridyx" />. That grouped the postings into <Claim id="veridyx.dup.clusters" page="/work/veridyx" /> clusters. <Claim id="veridyx.dup.fraud_share" page="/work/veridyx" /> of fake postings have a near-copy, against <Claim id="veridyx.dup.legit_share" page="/work/veridyx" /> of real ones.
+
+<DuplicateChart />
+
+- **Leak-free splits.** If one copy of an ad is in training and another is in the test set, the model is graded on memory. So I split the data by cluster: every cluster sits wholly in training, validation or test. The test set has <Claim id="veridyx.test.postings" page="/work/veridyx" /> postings, <Claim id="veridyx.deployed.fakes" page="/work/veridyx" /> of them fake. I also ran an ordinary random split, so the leak could be measured rather than only avoided.
 
 ## Method
 
-Write-up coming soon.
+**Two feature sets.** EMSCAD has columns no live job feed provides, such as the company profile and whether the company has a logo. An empty company profile is the strongest single sign of a fake. So every model is trained twice:
+
+- **All columns**, as the published work does.
+- **Portable**: only what a live feed gives, which is the title, description, location, remote flag and whether a salary is stated, plus features computed from the text. These include the share of capitals, digits and punctuation, contact details and phrases such as "registration fee".
+
+The split is enforced in code. The request the app and the live-feed bridge send cannot hold a benchmark-only field, and a test checks it.
+
+**Three models**, behind one interface: TF-IDF with logistic regression as the baseline; LightGBM on TF-IDF terms plus the text features; and DistilBERT, fine-tuned with PyTorch and Hugging Face. Each trains on the training fold, picks its cut-off on validation and is scored once on test.
+
+**The cut-off is a staffing decision.** A score flags nothing until someone picks a cut-off. One way is to minimise expected cost. That needs a guess: I assumed a missed fake costs <Claim id="veridyx.cost.ratio" page="/work/veridyx" /> times a false alarm. The other way is to ask how many postings a reviewer can check in a day and flag no more than that. The deployed model uses a desk of <Claim id="veridyx.deployed.capacity" page="/work/veridyx" /> reviews a day, with its cut-off picked on the validation fold. “Size the review desk”, at the top of this page, replays the threshold study across desk sizes.
+
+**Explanations.** Every score comes with the features that pushed it towards fake or real. These are exact SHAP values from LightGBM's built-in TreeSHAP, not the `shap` package.
+
+**The live feed.** Veridyx reads the job postings that [quantyx](/work/quantyx), my other project, collects every morning, and scores them with the deployed model. A drift monitor compares the live scores with the scores on the test set.
 
 ## Results
 
-Write-up coming soon.
+**Leakage.** LightGBM on portable features, the deployed kind of model, scores <Claim id="veridyx.prauc.naive" page="/work/veridyx" /> PR-AUC on a random split and <Claim id="veridyx.prauc.grouped" page="/work/veridyx" /> on the leak-free split. All four combinations of model and features that I ran both ways score higher on a random split.
+
+<LeakageChart />
+
+**Benchmark-only columns.** With every column, LightGBM reaches <Claim id="veridyx.prauc.full" page="/work/veridyx" /> on the leak-free split; with portable features it reaches <Claim id="veridyx.prauc.grouped" page="/work/veridyx" />. That gap is what it costs to have a model that can run on a real feed.
+
+**DistilBERT lost.** On portable features it reached <Claim id="veridyx.prauc.distilbert.portable" page="/work/veridyx" />, below LightGBM (<Claim id="veridyx.prauc.grouped" page="/work/veridyx" />) and the TF-IDF baseline (<Claim id="veridyx.prauc.tfidf.portable" page="/work/veridyx" />). It took <Claim id="veridyx.train.distilbert" page="/work/veridyx" /> seconds to train on all columns, against <Claim id="veridyx.train.tfidf" page="/work/veridyx" /> for TF-IDF. It saw only the text, cut to the first <Plain>256</Plain> tokens, and I did no tuning. So the claim is "out of the box, it loses here", not "transformers can't do this".
+
+**The deployed model.** At <Claim id="veridyx.deployed.capacity" page="/work/veridyx" /> reviews a day it caught <Claim id="veridyx.deployed.caught" page="/work/veridyx" /> of the <Claim id="veridyx.deployed.fakes" page="/work/veridyx" /> fake test postings, with <Claim id="veridyx.deployed.false_alarms" page="/work/veridyx" /> false alarms: <Claim id="veridyx.deployed.precision" page="/work/veridyx" /> precision and <Claim id="veridyx.deployed.recall" page="/work/veridyx" /> recall. It is deliberately cautious. Every posting it flagged was fake, but at this desk size it misses most fakes: <Claim id="veridyx.deployed.missed" page="/work/veridyx" /> of them.
+
+**The live feed.** It scored <Claim id="veridyx.live.postings" page="/work/veridyx" /> live postings from quantyx and flagged <Claim id="veridyx.live.flagged" page="/work/veridyx" />. That does not mean the feed is clean. The live scores have shifted far from the test scores (a PSI of <Claim id="veridyx.live.psi" page="/work/veridyx" />, where above <Plain>0.25</Plain> counts as a large shift), and <Claim id="veridyx.live.oov" page="/work/veridyx" /> of the words in live postings never appeared in training. The model goes quiet on data unlike what it learned from: US postings from <Plain>2012</Plain> to <Plain>2014</Plain>, against Indian tech postings from <Plain>2026</Plain>. A quiet model and a clean feed look the same if you only count flags. The drift check is what tells them apart, so the empty result is the finding.
 
 ## What I checked
 
-Write-up coming soon.
+- **The slider and the deployed model differ by one posting.** The threshold study, which the slider replays, picks each cut-off on the test postings themselves. The deployed model picks its cut-off on the validation fold and is then measured on test, which is the fairer test. Its cut-off came out slightly higher, so it catches one fake fewer. The results above use the deployed model's numbers.
+- **I measured the leak instead of only avoiding it.** Both splits run on every model, so the inflation is a number, not a claim.
+- **Accuracy appears nowhere.** A test checks that a model calling every posting real scores zero on every metric I report.
+- **What the model gets wrong on live postings.** The SHAP values showed that it learned "work from" from work-from-home scams, so a real posting asking people to work from the office is pushed towards fake. Finance words such as "money" and "income" overlap with scam wording too.
+- **The tests load the deployed model file**, not a freshly trained model, so a stale file or a cut-off that no longer matches the model fails the tests.
 
 ## Limitations
 
-Write-up coming soon.
+- Every result uses one random seed, so there are no error bars. Small gaps, such as LightGBM's <Claim id="veridyx.prauc.grouped" page="/work/veridyx" /> against TF-IDF's <Claim id="veridyx.prauc.tfidf.portable" page="/work/veridyx" />, might not survive more seeds.
+- I chose LightGBM's vocabulary size by looking at the test score. It should have been chosen on validation.
+- The slider's cut-offs are set on the test postings, which flatters them slightly. That is why the headline numbers are the deployed model's.
+- <Claim id="veridyx.deployed.precision" page="/work/veridyx" /> precision rests on <Claim id="veridyx.deployed.caught" page="/work/veridyx" /> flags from one test set. The true precision could be lower.
+- The live postings have no labels. The drift check shows the model is unreliable there; it cannot say how accurate it is there.
+- EMSCAD is old and mostly American, and the cost ratio is a guess.
+- DistilBERT had no tuning, so its result is weak evidence either way.
 
 ## What I'd do next
 
-Write-up coming soon.
+- Run several seeds and report confidence intervals, and choose the vocabulary size with nested validation.
+- Label a few hundred Indian postings from quantyx, retrain on them and pick the cut-off again.
+- Give DistilBERT the text features too, and tune it.
+- Run the drift check on a schedule, each time quantyx updates.
 
 ## How I built it
 
-Write-up coming soon.
+I planned the project in phases and built it with Claude Code as an AI coding assistant. I made the design and evaluation decisions, reviewed and tested the code, and ran the experiments myself. I can explain every decision on this page.
+
+The tests cover the near-duplicate clustering (no cluster spans two folds), the line between portable and benchmark-only features, the metrics (on synthetic scores, so a model change cannot hide a metric bug), the threshold choice, the SHAP values and the deployed model file. CI on GitHub Actions runs lint, the tests and a package build. The dataset's checksum is locked and checked on every load. Every figure in the repo is written with a JSON file of the values it draws, and the README's results block is generated, not typed.
+
+The model runs in a small Streamlit app on Streamlit Community Cloud, which loads the committed model file and shows the features behind each score. It started on Hugging Face Spaces; when that moved behind a paid plan, only the interface had to change.

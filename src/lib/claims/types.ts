@@ -1,4 +1,4 @@
-export type Format = 'pct0' | 'dec2' | 'int' | 'intComma';
+export type Format = 'pct0' | 'pct1' | 'dec2' | 'int' | 'intComma';
 
 export const PROJECT_SLUGS = ['finrag-guard', 'veridyx', 'pricexplain', 'quantyx', 'withyou'] as const;
 export type ProjectSlug = (typeof PROJECT_SLUGS)[number];

@@ -1,10 +1,14 @@
 ---
-// Where an interactive piece's data came from: the command that exported it, when, and the
-// commit, which links to the exported file at that commit.
+// Where an interactive piece's data came from: the command that exported it (or, when the file
+// records no command, a plain description), when, and the commit, which links to the exported
+// file at that commit.
 import { provenance } from '../../lib/provenance';
 
 interface Props {
-  command: string;
+  /** The command that exported the file, shown as code. */
+  command?: string;
+  /** Plain words instead of a command, for a file that does not record how it was made. */
+  description?: string;
   date: string;
   /** Full 40-character SHA. */
   commit: string;
@@ -14,13 +18,14 @@ interface Props {
   path: string;
 }
 
-const { command, date, commit, repo, path } = Astro.props;
+const { command, description, date, commit, repo, path } = Astro.props;
+if (!command === !description) throw new Error('Provenance: give a command or a description, not both');
 const { short, href } = provenance({ repo, commit, path });
 ---
 
 <p class="provenance">
-  Data: <code>{command}</code> <span aria-hidden="true">·</span> {date} <span aria-hidden="true">·</span>{' '}
-  commit <a href={href} rel="noopener"><code>{short}</code></a>
+  Data: {command ? <code>{command}</code> : description} <span aria-hidden="true">·</span> {date}{' '}
+  <span aria-hidden="true">·</span> commit <a href={href} rel="noopener"><code>{short}</code></a>
 </p>
 
 <style>
