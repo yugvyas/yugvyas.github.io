@@ -65,9 +65,9 @@ The split is enforced in code. The request the app and the live-feed bridge send
 
 - **The slider and the deployed model differ by one posting.** The threshold study, which the slider replays, picks each cut-off on the test postings themselves. The deployed model picks its cut-off on the validation fold and is then measured on test, which is the fairer test. Its cut-off came out slightly higher, so it catches one fake fewer. The results above use the deployed model's numbers.
 - **I measured the leak instead of only avoiding it.** Both splits run on every model, so the inflation is a number, not a claim.
-- **Accuracy appears nowhere.** A test checks that a model calling every posting real scores zero on every metric I report.
+- **Accuracy appears nowhere.** A test checks that a model calling every posting real scores zero precision, recall and F1, even though it is almost always right.
 - **What the model gets wrong on live postings.** The SHAP values showed that it learned "work from" from work-from-home scams, so a real posting asking people to work from the office is pushed towards fake. Finance words such as "money" and "income" overlap with scam wording too.
-- **The tests load the deployed model file**, not a freshly trained model, so a stale file or a cut-off that no longer matches the model fails the tests.
+- **The tests load the deployed model file itself**, not a freshly trained model. They check that it flags a built-in scam example, passes a real one, and that its recorded results add up.
 
 ## Limitations
 
