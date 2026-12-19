@@ -121,11 +121,13 @@ const src = data.source;
     stroke-dashoffset: 0;
   }
 
-  /* Every line is labelled at its end, so shade only helps tell crossing lines apart. */
-  .series-line[data-rank='1'] { opacity: 0.8; }
-  .series-line[data-rank='2'] { opacity: 0.65; }
-  .series-line[data-rank='3'] { opacity: 0.5; }
-  .series-line[data-rank='4'] { opacity: 0.4; }
+  /* Every line is full navy (well over 3:1 on paper) and labelled at its end; weight tells
+     crossing lines apart, heaviest for the most-asked-for skill. */
+  .series-line[data-rank='0'] { stroke-width: 3.5; }
+  .series-line[data-rank='1'] { stroke-width: 2.75; }
+  .series-line[data-rank='2'] { stroke-width: 2; }
+  .series-line[data-rank='3'] { stroke-width: 1.5; }
+  .series-line[data-rank='4'] { stroke-width: 1; }
 
   :global(html[data-trend-armed]) .skill-trend:not(.drawn) .series-line {
     stroke-dashoffset: 1;

@@ -28,7 +28,7 @@ test.describe('live strip', () => {
     await page.goto(PAGE);
     const strip = page.locator('[data-live-strip]');
     const stale = await strip.getAttribute('data-stale');
-    if (stale === 'true') await expect(strip).toContainText(/Last updated .*; today’s numbers couldn’t be fetched/);
+    if (stale === 'true') await expect(strip).toContainText(/Roles, companies and days are from .*; today’s numbers couldn’t be fetched/);
     else await expect(strip.locator('.stale-note')).toHaveCount(0);
   });
 });
@@ -50,6 +50,33 @@ test.describe('skills chart', () => {
       'href',
       'https://github.com/yugvyas/quantyx/blob/f6ef8eea1910ad30a2ef819c31cedfc1056dd93a/site/stats.json',
     );
+  });
+
+  test('every line has at least 3:1 contrast against the paper', async ({ page }) => {
+    await page.goto(PAGE);
+    const ratios = await page.locator('[data-skill-trend] .series-line').evaluateAll((els) => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = ([r, g, b]: number[]) => {
+        const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const probe = document.createElement('div');
+      probe.style.color = 'var(--paper)';
+      document.body.append(probe);
+      const paper = rgb(getComputedStyle(probe).color);
+      probe.remove();
+      return els.map((el) => {
+        const cs = getComputedStyle(el);
+        const [r, g, b, a = 1] = rgb(cs.stroke);
+        let alpha = a * Number(cs.opacity) * Number(cs.strokeOpacity || 1);
+        for (let p = el.parentElement; p; p = p.parentElement) alpha *= Number(getComputedStyle(p).opacity);
+        const mix = [r, g, b].map((v, i) => v * alpha + paper[i] * (1 - alpha));
+        const [hi, lo] = [lum(mix), lum(paper)].sort((x, y) => y - x);
+        return (hi + 0.05) / (lo + 0.05);
+      });
+    });
+    expect(ratios).toHaveLength(5);
+    for (const r of ratios) expect(r).toBeGreaterThanOrEqual(3);
   });
 
   test('is fully drawn under reduced motion', async ({ page }) => {

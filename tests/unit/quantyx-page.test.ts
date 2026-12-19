@@ -40,9 +40,9 @@ const live = (over: Partial<QuantyxLive>): QuantyxLive =>
 
 describe('stripView', () => {
   it('stale: shows the last run date, a plain note and the pinned commit', () => {
-    const s = stripView(live({ stale: true }), null);
+    const s = stripView(live({ stale: true }), null, new Date('2026-12-19T06:00:00Z'));
     expect(s.date).toBe('18 Dec 2026');
-    expect(s.note).toBe('Last updated 18 Dec 2026; today’s numbers couldn’t be fetched.');
+    expect(s.note).toBe('Roles, companies and days are from 18 Dec 2026; today’s numbers couldn’t be fetched.');
     expect(s.commitHref).toBe(
       'https://github.com/yugvyas/quantyx/commit/f6ef8eea1910ad30a2ef819c31cedfc1056dd93a',
     );
@@ -53,11 +53,11 @@ describe('stripView', () => {
     const s = stripView(live({ stale: false, commit: sha, generated_at: '2027-01-02T03:00:00+00:00' }), {
       success: 29,
       total: 30,
-    });
+    }, new Date('2027-01-02T06:00:00Z'));
     expect(s.note).toBeNull();
     expect(s.date).toBe('2 Jan 2027');
     expect(s.commitHref).toContain(sha);
-    expect(s.rate).toEqual({ text: '29 of 30', window: 'last 30 runs' });
+    expect(s.rate).toEqual({ text: '29 of the last 30 runs succeeded', asOf: 'as of 2 Jan 2027' });
   });
 });
 
@@ -84,5 +84,13 @@ describe('run success', () => {
     const ok = (async () =>
       new Response(JSON.stringify({ workflow_runs: [{ status: 'completed', conclusion: 'success' }] }))) as unknown as typeof fetch;
     expect(await fetchRunSuccess(ok)).toEqual({ success: 1, total: 1 });
+  });
+});
+
+describe('stale strip with a live run rate', () => {
+  it('dates the rate by the build, separately from the stale figures', () => {
+    const s = stripView(live({ stale: true }), { success: 30, total: 30 }, new Date('2026-12-19T06:00:00Z'));
+    expect(s.note).toContain('from 18 Dec 2026');
+    expect(s.rate).toEqual({ text: '30 of the last 30 runs succeeded', asOf: 'as of 19 Dec 2026' });
   });
 });
